@@ -1,0 +1,86 @@
+# Pappu Communication: Design System (Stage 2)
+
+## Brief in one line
+
+A mobile-first, Hindi-first service counter on the web: a customer finds a service, sees what to bring, applies, and tracks the application with a token. The owner runs the shop from the same visual system.
+
+Audience: walk-in and nearby customers in Gadwa area, mostly on phones, many reading Hindi first. Primary job: find the right service in under ten seconds. The poster's brief colours are fixed by the owner: navy, white, green, saffron.
+
+## Plan
+
+### Colour (named, light theme)
+
+| Name | Hex | Role |
+|---|---|---|
+| Counter Navy | #12295C | Text on light, primary buttons, header |
+| Slip White | #FFFFFF | Surfaces |
+| Paper Blue | #F3F6FC | Page background |
+| Field Green | #1B7F45 | Success, completed, call-to-action secondary |
+| Saffron | #F59E1B | Accent fill only (never text on white) |
+| Signal Red | #C4302B | Errors and rejected only |
+
+Dark theme keeps the same hues with lifted values (see `web/css/tokens.css`). Saffron is always a fill with navy text on it, because saffron text on white fails contrast.
+
+### Type
+
+- Display: Baloo 2. A friendly, sign-painter weight that echoes the bold lettering on the shop's poster, in both Devanagari and Latin.
+- Body and UI: Hind. Very clear at small sizes in Devanagari and Latin, so forms and tables stay readable on cheap phones.
+- Scale: 14 / 16 / 18 / 22 / 28 / 40 / 56. Hindi runs about 10% looser in line-height than English. Body line length stays under 65 characters.
+- Sentence case everywhere. Devanagari has no capitals, so no all-caps labels in either language.
+
+### Layout concept
+
+Left aligned, single strong column on mobile, a 12-column grid from tablet up. The first screen is the job itself: one big search box and the tracking slip, not a slogan.
+
+```
+Mobile                         Desktop
++------------------+           +--------------------------------------+
+| logo       hi/en |           | logo   Services  Track  Contact  hi |
+| ---------------- |           |                                      |
+| Find a service   |           | Find a service        +-----------+  |
+| [ search      ]  |           | [ search          ]   | TRACK     |  |
+| chips (scroll)   |           | chips                 | slip with |  |
+| [Track slip]     |           |                       | status    |  |
+| tile             |           | tile  tile  tile  tile+-----------+  |
+| tile             |           | tile  tile  tile  tile               |
+| ...              |           +--------------------------------------+
++------------------+
+```
+
+### The memorable thing
+
+The tracking token. The application tracker is drawn as a physical counter slip: a notched ticket edge, a stamped status, and the application ID in large type. It is the one place that gets a distinctive shape. The same slip is used for the printable receipt, so the website, the dashboard and the paper in the customer's hand look like one system.
+
+### Principles
+
+1. The poster's wall of coloured tiles is the brand. We keep colour-coding by category, but make each tile calm: white surface, a coloured spine, one clear name, no shadows.
+2. Structure carries meaning. Spines show category, the slip shows status, numbered steps appear only for the real three-step process.
+3. Status is never colour alone: every status has an icon and a word.
+4. One motion moment: the status stamp lands on the slip when tracking returns a result. Everything else is still, and all motion is switched off for people who prefer reduced motion.
+5. Honest empty fields: if a fee has not been verified, the tile says "Ask at the counter" instead of showing a number.
+
+## Review of the plan against generic defaults
+
+| First idea | Why it was a default | Change made |
+|---|---|---|
+| Hero with large number and three stat chips | Default SaaS hero, and we have no real numbers to show | Hero is a working search box plus the tracking slip |
+| Same rounded card with soft shadow for everything | Template kit | Tiles use a spine and no shadow; only the slip has a distinct notched shape; radii differ by role (tiles 8, controls 10, slip 14) |
+| Small tracked caps label above every heading | Template chrome | Removed. Headings stand alone |
+| Single word of headline in saffron | Common generated tell | Headline is plain navy |
+| Noto Sans Devanagari for everything | Default Hindi choice | Baloo 2 for display, Hind for UI |
+| Numbered 01 02 03 on features | Content is not a sequence | Numbers kept only on "How it works", which is a real sequence |
+
+## Accessibility floor
+
+Keyboard focus ring on every control, minimum 44px touch targets, text contrast at least 4.5 to 1 against its background in both themes, language set on the page (`lang="hi"` or `lang="en"`), no information carried by colour alone, reduced-motion respected.
+
+## Files
+
+- `web/css/tokens.css`: colours, type, spacing, radii, themes, status tokens.
+- `design/preview.html`: static preview of the system with Hindi/English and light/dark switches. It uses clearly labelled sample content, not production data.
+
+## Checks run on the preview
+
+Run in headless Chrome at 390px (phone) and 1280px (desktop), light and dark, Hindi and English: no horizontal scroll on phone, no console errors, live search filters tiles, empty state appears for no match, tracking form shows the stamped sample result.
+
+Not yet checked: the Baloo 2 and Hind fonts (they load from Google Fonts and this workspace has no network, so the screenshots used fallback fonts), real-device testing, and a screen-reader pass. These are on the Stage 3 checklist.

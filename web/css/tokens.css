@@ -1,0 +1,171 @@
+/* Pappu Communication design tokens. Single source of truth for public site and admin. */
+
+:root {
+  /* Brand */
+  --navy: #12295c;
+  --navy-700: #1b3a7d;
+  --green: #1b7f45;
+  --saffron: #f59e1b;
+  --red: #c4302b;
+
+  /* Semantic: light theme */
+  --bg: #f3f6fc;
+  --surface: #ffffff;
+  --surface-2: #e9eef8;
+  --text: #12295c;
+  --text-muted: #4a5a7d;
+  --line: #d3dbec;
+  --brand: #12295c;            /* text/links/fills in brand colour */
+  --on-brand: #ffffff;
+  --accent: #f59e1b;           /* fill only */
+  --on-accent: #12295c;
+  --success: #1b7f45;
+  --on-success: #ffffff;
+  --danger: #c4302b;
+  --on-danger: #ffffff;
+  --focus: #1b5fd6;
+
+  /* Status tokens (fill, ink). Always paired with icon + label. */
+  --st-submitted-bg: #e4ebf9;   --st-submitted-ink: #12295c;
+  --st-review-bg: #dbe6ff;      --st-review-ink: #14378a;
+  --st-docs-bg: #ffe9c2;        --st-docs-ink: #6b4300;
+  --st-processing-bg: #d9f0f5;  --st-processing-ink: #0b4f5e;
+  --st-completed-bg: #d6f1e0;   --st-completed-ink: #0f5a2f;
+  --st-rejected-bg: #fbdcda;    --st-rejected-ink: #8a1f1b;
+  --st-cancelled-bg: #e6e8ee;   --st-cancelled-ink: #3d4558;
+
+  /* Category spines (from the poster's tile colours) */
+  --cat-identity: #12295c;
+  --cat-certificates: #b86e00;
+  --cat-travel: #6b2fa3;
+  --cat-labour: #1b7f45;
+  --cat-land: #8a2f2f;
+  --cat-print: #0f6e8c;
+  --cat-money: #c4302b;
+  --cat-other: #4a5a7d;
+
+  /* Type */
+  --font-display: "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "Hind", "Noto Sans Devanagari", system-ui, sans-serif;
+  --fs-xs: 0.875rem;
+  --fs-sm: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: 3.5rem;
+  --lh-body: 1.55;
+  --lh-hi: 1.7;
+  --lh-tight: 1.15;
+
+  /* Space (4px base) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+
+  /* Radii by role */
+  --r-tile: 8px;
+  --r-control: 10px;
+  --r-slip: 14px;
+
+  /* Layout */
+  --gutter: 16px;
+  --maxw: 1200px;
+  --tap: 44px;
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 220ms;
+}
+
+@media (min-width: 768px) { :root { --gutter: 32px; } }
+
+/* Dark theme: explicit toggle wins, else follow the system */
+:root[data-theme="dark"] {
+  --bg: #0b1429;
+  --surface: #121e3a;
+  --surface-2: #1a2a4f;
+  --text: #eaf0ff;
+  --text-muted: #a9b6d6;
+  --line: #2b3d69;
+  --brand: #a9c2ff;
+  --on-brand: #0b1429;
+  --accent: #f5a62d;
+  --on-accent: #0b1429;
+  --success: #4cc383;
+  --on-success: #06210f;
+  --danger: #ff8a84;
+  --on-danger: #2b0705;
+  --focus: #8fb4ff;
+  --st-submitted-bg: #22345f;  --st-submitted-ink: #dfe8ff;
+  --st-review-bg: #263f7a;     --st-review-ink: #dbe6ff;
+  --st-docs-bg: #4d3607;       --st-docs-ink: #ffdca0;
+  --st-processing-bg: #11414d; --st-processing-ink: #c7eef6;
+  --st-completed-bg: #124a2b;  --st-completed-ink: #c8f3d9;
+  --st-rejected-bg: #561a18;   --st-rejected-ink: #ffd2cf;
+  --st-cancelled-bg: #2c3448;  --st-cancelled-ink: #d4daea;
+  --cat-identity: #a9c2ff;
+  --cat-certificates: #f5a62d;
+  --cat-travel: #c9a2f0;
+  --cat-labour: #4cc383;
+  --cat-land: #f0a0a0;
+  --cat-print: #6fd0ee;
+  --cat-money: #ff8a84;
+  --cat-other: #a9b6d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1429;
+    --surface: #121e3a;
+    --surface-2: #1a2a4f;
+    --text: #eaf0ff;
+    --text-muted: #a9b6d6;
+    --line: #2b3d69;
+    --brand: #a9c2ff;
+    --on-brand: #0b1429;
+    --accent: #f5a62d;
+    --on-accent: #0b1429;
+    --success: #4cc383;
+    --on-success: #06210f;
+    --danger: #ff8a84;
+    --on-danger: #2b0705;
+    --focus: #8fb4ff;
+    --st-submitted-bg: #22345f;  --st-submitted-ink: #dfe8ff;
+    --st-review-bg: #263f7a;     --st-review-ink: #dbe6ff;
+    --st-docs-bg: #4d3607;       --st-docs-ink: #ffdca0;
+    --st-processing-bg: #11414d; --st-processing-ink: #c7eef6;
+    --st-completed-bg: #124a2b;  --st-completed-ink: #c8f3d9;
+    --st-rejected-bg: #561a18;   --st-rejected-ink: #ffd2cf;
+    --st-cancelled-bg: #2c3448;  --st-cancelled-ink: #d4daea;
+    --cat-identity: #a9c2ff;
+    --cat-certificates: #f5a62d;
+    --cat-travel: #c9a2f0;
+    --cat-labour: #4cc383;
+    --cat-land: #f0a0a0;
+    --cat-print: #6fd0ee;
+    --cat-money: #ff8a84;
+    --cat-other: #a9b6d6;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+}
+
+html[lang="hi"] body { line-height: var(--lh-hi); }
+
+h1, h2, h3 { font-family: var(--font-display); line-height: var(--lh-tight); margin: 0; font-weight: 700; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="hi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pappu Communication: design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../web/css/tokens.css">
+<style>
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Header */
+  header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: var(--s3); min-height: 64px; flex-wrap: wrap; padding: var(--s2) 0; }
+  .brand { display: flex; align-items: center; gap: var(--s3); text-decoration: none; color: var(--text); margin-right: auto; }
+  .brand svg { width: 40px; height: 40px; flex: none; }
+  .brand b { font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1; display: block; }
+  .brand small { color: var(--text-muted); font-size: var(--fs-xs); }
+  nav.main { display: none; gap: var(--s5); }
+  nav.main a { color: var(--text); text-decoration: none; font-weight: 500; padding: var(--s2) 0; }
+  nav.main a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (min-width: 900px) { nav.main { display: flex; } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s4); border-radius: var(--r-control); border: 2px solid transparent; font: 600 var(--fs-sm)/1 var(--font-body); cursor: pointer; text-decoration: none; transition: background var(--dur) var(--ease); }
+  .btn-primary { background: var(--brand); color: var(--on-brand); }
+  :root[data-theme="light"] .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--navy-700); color: #fff; }
+  .btn-call { background: var(--success); color: var(--on-success); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Hero */
+  .hero { padding: var(--s6) 0 var(--s5); }
+  .hero-grid { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); }
+  .hero-grid > * { min-width: 0; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; } .hero { padding-top: var(--s7); } }
+  .hero h1 { font-size: clamp(2rem, 6vw, var(--fs-3xl)); max-width: 14ch; }
+  .hero p.lead { color: var(--text-muted); max-width: 46ch; margin: var(--s3) 0 var(--s5); }
+  .search { display: flex; gap: var(--s2); }
+  .search input { flex: 1; min-width: 0; min-height: 56px; padding: 0 var(--s4); border-radius: var(--r-control); border: 2px solid var(--line); background: var(--surface); color: var(--text); font: 500 var(--fs-md)/1 var(--font-body); }
+  .search input:focus-visible { border-color: var(--focus); outline-offset: 0; }
+  .chips { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s4) 0 var(--s2); scrollbar-width: thin; }
+  .chip { flex: none; min-height: 40px; padding: 0 var(--s4); border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: 500 var(--fs-sm)/1 var(--font-body); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Tracking slip */
+  .slip { position: relative; background: var(--surface); border: 2px solid var(--navy); border-radius: var(--r-slip); padding: var(--s5); }
+  :root[data-theme="dark"] .slip { border-color: var(--line); }
+  .slip h2 { font-size: var(--fs-lg); }
+  .slip .perf { position: relative; height: 0; border-top: 2px dashed var(--line); margin: var(--s4) 0; }
+  .slip .perf::before, .slip .perf::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; background: var(--bg); border: 2px solid var(--navy); border-radius: 50%; }
+  :root[data-theme="dark"] .slip .perf::before, :root[data-theme="dark"] .slip .perf::after { border-color: var(--line); }
+  .slip .perf::before { left: calc(-1 * var(--s5) - 13px); clip-path: inset(0 0 0 50%); }
+  .slip .perf::after { right: calc(-1 * var(--s5) - 13px); clip-path: inset(0 50% 0 0); }
+  .slip label { display: block; font-weight: 600; margin: var(--s3) 0 var(--s1); font-size: var(--fs-sm); }
+  .slip input { width: 100%; min-height: var(--tap); padding: 0 var(--s3); border-radius: var(--r-control); border: 2px solid var(--line); background: var(--bg); color: var(--text); font: 500 var(--fs-md)/1 var(--font-body); }
+  .slip input:focus-visible { border-color: var(--focus); outline-offset: 0; }
+  .slip .btn { width: 100%; margin-top: var(--s4); }
+  .result { margin-top: var(--s4); display: none; }
+  .result.on { display: block; }
+  .result .id { font: 700 var(--fs-xl)/1 var(--font-display); letter-spacing: .02em; }
+  .result .meta { color: var(--text-muted); font-size: var(--fs-sm); margin: var(--s1) 0 var(--s3); }
+  .stamp { display: inline-flex; align-items: center; gap: var(--s2); border: 3px solid var(--st-processing-ink); color: var(--st-processing-ink); border-radius: var(--r-tile); padding: var(--s1) var(--s3); font: 800 var(--fs-md)/1.2 var(--font-display); transform: rotate(-5deg); animation: stamp 380ms var(--ease) both; }
+  .stamp svg { width: 20px; height: 20px; }
+  @keyframes stamp { from { transform: rotate(-12deg) scale(1.6); opacity: 0; } to { transform: rotate(-5deg) scale(1); opacity: 1; } }
+  .sample-note { color: var(--text-muted); font-size: var(--fs-xs); margin-top: var(--s3); }
+
+  /* Sections */
+  section.block { padding: var(--s6) 0; }
+  section.block > .wrap > h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
+  section.block > .wrap > p.sub { color: var(--text-muted); margin: 0 0 var(--s5); max-width: 60ch; }
+
+  /* Service tiles */
+  .tiles { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-left: 8px solid var(--c, var(--cat-other)); border-radius: var(--r-tile); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s1); text-decoration: none; color: var(--text); min-height: 112px; }
+  .tile:hover { background: var(--surface-2); }
+  .tile .n1 { font: 700 var(--fs-md)/1.25 var(--font-display); }
+  .tile .n2 { color: var(--text-muted); font-size: var(--fs-sm); }
+  .tile .fee { margin-top: auto; padding-top: var(--s2); font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+  .empty { display: none; padding: var(--s5); border: 2px dashed var(--line); border-radius: var(--r-tile); color: var(--text-muted); }
+  .empty.on { display: block; }
+
+  /* Steps (real sequence) */
+  .steps { display: grid; gap: var(--s4); counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  .steps li { counter-increment: s; background: var(--surface); border-radius: var(--r-tile); padding: var(--s5); border: 1px solid var(--line); }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 800 var(--fs-md)/1 var(--font-display); margin-bottom: var(--s3); }
+  .steps h3 { font-size: var(--fs-md); margin-bottom: var(--s1); }
+  .steps p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+
+  /* Status badges */
+  .badges { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .badge { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: 999px; font-weight: 600; font-size: var(--fs-sm); background: var(--bg-b); color: var(--ink-b); }
+  .badge svg { width: 18px; height: 18px; }
+  .st-submitted { --bg-b: var(--st-submitted-bg); --ink-b: var(--st-submitted-ink); }
+  .st-review { --bg-b: var(--st-review-bg); --ink-b: var(--st-review-ink); }
+  .st-docs { --bg-b: var(--st-docs-bg); --ink-b: var(--st-docs-ink); }
+  .st-processing { --bg-b: var(--st-processing-bg); --ink-b: var(--st-processing-ink); }
+  .st-completed { --bg-b: var(--st-completed-bg); --ink-b: var(--st-completed-ink); }
+  .st-rejected { --bg-b: var(--st-rejected-bg); --ink-b: var(--st-rejected-ink); }
+  .st-cancelled { --bg-b: var(--st-cancelled-bg); --ink-b: var(--st-cancelled-ink); }
+
+  /* Form */
+  .form { display: grid; gap: var(--s4); max-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-tile); padding: var(--s5); }
+  .field label { display: block; font-weight: 600; margin-bottom: var(--s1); font-size: var(--fs-sm); }
+  .field input, .field select, .field textarea { width: 100%; min-height: var(--tap); padding: var(--s2) var(--s3); border-radius: var(--r-control); border: 2px solid var(--line); background: var(--bg); color: var(--text); font: 500 var(--fs-md)/1.4 var(--font-body); }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--focus); outline-offset: 0; }
+  .field .hint { color: var(--text-muted); font-size: var(--fs-xs); margin-top: var(--s1); }
+  .notice { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-tile); background: var(--st-docs-bg); color: var(--st-docs-ink); font-size: var(--fs-sm); font-weight: 500; }
+  .notice svg { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+
+  /* Admin preview */
+  .admin { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-tile); padding: var(--s5); }
+  .admin .tag { display: inline-block; background: var(--st-cancelled-bg); color: var(--st-cancelled-ink); font-size: var(--fs-xs); font-weight: 600; padding: 2px var(--s2); border-radius: 6px; margin-bottom: var(--s3); }
+  .stats { display: grid; gap: var(--s3); grid-template-columns: repeat(2, 1fr); margin-bottom: var(--s5); }
+  @media (min-width: 768px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { padding: var(--s3) var(--s4); border-radius: var(--r-tile); background: var(--bg); border-left: 6px solid var(--c, var(--cat-identity)); }
+  .stat span { display: block; color: var(--text-muted); font-size: var(--fs-sm); }
+  .stat b { font: 700 var(--fs-xl)/1.2 var(--font-display); }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); min-width: 560px; }
+  th, td { text-align: left; padding: var(--s3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 600; color: var(--text-muted); }
+
+  footer { background: var(--navy); color: #fff; padding: var(--s6) 0; margin-top: var(--s6); }
+  :root[data-theme="dark"] footer { background: #070e1f; }
+  footer a { color: #fff; }
+  footer .cols { display: grid; gap: var(--s5); }
+  @media (min-width: 768px) { footer .cols { grid-template-columns: 1.2fr 1fr 1fr; } }
+  footer h2 { font-size: var(--fs-md); margin-bottom: var(--s2); }
+  footer p { margin: 0 0 var(--s2); }
+  footer .legal { color: #c9d4f0; font-size: var(--fs-xs); margin-top: var(--s5); max-width: 80ch; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12l16-8-6 16-3-7z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9 13h6M9 17h6"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Pappu Communication">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#12295c"/><path d="M13 29V11h8.2a5.3 5.3 0 010 10.6H17" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29.5" cy="29" r="3.2" fill="#f59e1b"/></svg>
+      <span><b>Pappu Communication</b><small data-hi="गढ़वा चौक" data-en="Gadwa Chowk"></small></span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#services" data-hi="सेवाएं" data-en="Services"></a>
+      <a href="#how" data-hi="कैसे काम होता है" data-en="How it works"></a>
+      <a href="#track" data-hi="स्थिति देखें" data-en="Track"></a>
+      <a href="#contact" data-hi="संपर्क" data-en="Contact"></a>
+    </nav>
+    <button class="btn btn-ghost" id="lang" type="button" aria-label="Language"></button>
+    <button class="btn btn-ghost" id="theme" type="button" aria-label="Theme"></button>
+    <a class="btn btn-call" href="tel:6201742826"><svg aria-hidden="true"><use href="#i-phone"/></svg><span data-hi="कॉल करें" data-en="Call us"></span></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 data-hi="कौन-सी सेवा चाहिए?" data-en="Which service do you need?"></h1>
+        <p class="lead" data-hi="सेवा का नाम लिखें। हम बताएंगे कौन-से कागज़ लाने हैं और आवेदन कैसे होगा।" data-en="Type the service name. We will tell you which papers to bring and how to apply."></p>
+        <form class="search" role="search" onsubmit="return false">
+          <label class="sr" for="q" data-hi="सेवा खोजें" data-en="Search services"></label>
+          <input id="q" type="search" autocomplete="off" data-ph-hi="जैसे: पैन कार्ड, पासपोर्ट, राशन कार्ड" data-ph-en="For example: PAN card, passport, ration card">
+        </form>
+        <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+      </div>
+
+      <aside class="slip" id="track" aria-labelledby="track-h">
+        <h2 id="track-h" data-hi="आवेदन की स्थिति देखें" data-en="Track your application"></h2>
+        <div class="perf" aria-hidden="true"></div>
+        <form id="trackForm" novalidate>
+          <label for="appid" data-hi="आवेदन आईडी" data-en="Application ID"></label>
+          <input id="appid" autocomplete="off" inputmode="text" placeholder="PC-2612-K7M4QX">
+          <label for="mob" data-hi="पंजीकृत मोबाइल नंबर" data-en="Registered mobile number"></label>
+          <input id="mob" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="9876543210">
+          <button class="btn btn-primary" type="submit" data-hi="स्थिति देखें" data-en="Check status"></button>
+        </form>
+        <div class="result" id="result" aria-live="polite">
+          <div class="id">PC-2612-K7M4QX</div>
+          <div class="meta" data-hi="नमूना: पैन कार्ड, जमा: 06 दिसंबर" data-en="Sample: PAN card, submitted 06 Dec"></div>
+          <span class="stamp" id="stamp"><svg aria-hidden="true"><use href="#i-gear"/></svg><span data-hi="प्रक्रिया में" data-en="Processing"></span></span>
+          <p class="sample-note" data-hi="यह सिर्फ़ डिज़ाइन का नमूना है, असली आवेदन नहीं।" data-en="This is a design sample, not a real application."></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="services">
+    <div class="wrap">
+      <h2 data-hi="हमारी सेवाएं" data-en="Our services"></h2>
+      <p class="sub" data-hi="शुल्क की पुष्टि होने तक यहाँ “काउंटर पर पूछें” दिखेगा।" data-en="Until a fee is verified, the tile shows “Ask at the counter”."></p>
+      <div class="tiles" id="tiles"></div>
+      <div class="empty" id="empty" data-hi="कोई सेवा नहीं मिली। दूसरा शब्द लिखें या 6201742826 पर कॉल करें।" data-en="No service found. Try another word or call 6201742826."></div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <h2 data-hi="कैसे काम होता है" data-en="How it works"></h2>
+      <p class="sub" data-hi="तीन कदम, बिना रजिस्ट्रेशन के।" data-en="Three steps, no registration."></p>
+      <ol class="steps">
+        <li><h3 data-hi="सेवा चुनें" data-en="Choose a service"></h3><p data-hi="जरूरी कागज़ देखें और आवेदन भेजें।" data-en="See the papers you need and send your request."></p></li>
+        <li><h3 data-hi="आईडी पाएं" data-en="Get your ID"></h3><p data-hi="हर आवेदन को एक अलग आईडी मिलती है।" data-en="Every request gets its own application ID."></p></li>
+        <li><h3 data-hi="स्थिति देखें" data-en="Track it"></h3><p data-hi="आईडी और मोबाइल नंबर से कभी भी देखें।" data-en="Check any time with your ID and mobile number."></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 data-hi="आवेदन की स्थितियां" data-en="Application statuses"></h2>
+      <p class="sub" data-hi="हर स्थिति में चिन्ह और शब्द दोनों हैं, सिर्फ़ रंग नहीं।" data-en="Every status has an icon and a word, not just a colour."></p>
+      <div class="badges" id="badges"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 data-hi="आवेदन फ़ॉर्म" data-en="Application form"></h2>
+      <p class="sub" data-hi="सिर्फ़ बुनियादी जानकारी। कागज़ दुकान पर दिखाएं।" data-en="Basic details only. Show your papers at the shop."></p>
+      <form class="form" onsubmit="return false" novalidate>
+        <div class="notice"><svg aria-hidden="true"><use href="#i-alert"/></svg><span data-hi="हम आपसे ओटीपी, बैंक पिन, पासवर्ड या फिंगरप्रिंट कभी नहीं मांगते। इन्हें यहाँ न लिखें।" data-en="We never ask for an OTP, bank PIN, password or fingerprint. Do not type them here."></span></div>
+        <div class="field"><label for="f1" data-hi="आपका नाम" data-en="Your name"></label><input id="f1" autocomplete="name"></div>
+        <div class="field"><label for="f2" data-hi="मोबाइल नंबर" data-en="Mobile number"></label><input id="f2" inputmode="numeric" maxlength="10" autocomplete="tel-national"><div class="hint" data-hi="स्थिति देखने के लिए यही नंबर चाहिए होगा।" data-en="You will need this number to track your request."></div></div>
+        <div class="field"><label for="f3" data-hi="सेवा" data-en="Service"></label><select id="f3"></select></div>
+        <div class="field"><label for="f4" data-hi="कोई और बात" data-en="Anything else"></label><textarea id="f4" rows="3"></textarea></div>
+        <button class="btn btn-primary" type="submit" data-hi="आवेदन भेजें" data-en="Send request"></button>
+      </form>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 data-hi="मालिक का डैशबोर्ड" data-en="Owner dashboard"></h2>
+      <p class="sub" data-hi="वही रंग और अक्षर, ताकि दुकान और वेबसाइट एक जैसे लगें।" data-en="Same colours and type, so the shop and the website feel like one."></p>
+      <div class="admin">
+        <span class="tag" data-hi="नमूना डेटा, डिज़ाइन के लिए" data-en="Sample data, for design only"></span>
+        <div class="stats">
+          <div class="stat" style="--c: var(--cat-identity)"><span data-hi="आज के आवेदन" data-en="Today's applications"></span><b>12</b></div>
+          <div class="stat" style="--c: var(--cat-certificates)"><span data-hi="लंबित" data-en="Pending"></span><b>7</b></div>
+          <div class="stat" style="--c: var(--cat-labour)"><span data-hi="आज की वसूली" data-en="Today's collection"></span><b>₹2,450</b></div>
+          <div class="stat" style="--c: var(--cat-money)"><span data-hi="बकाया" data-en="Outstanding"></span><b>₹600</b></div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th data-hi="आईडी" data-en="ID"></th><th data-hi="सेवा" data-en="Service"></th><th data-hi="ग्राहक" data-en="Customer"></th><th data-hi="स्थिति" data-en="Status"></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="cols">
+      <div><h2>Pappu Communication</h2><p data-hi="गढ़वा चौक" data-en="Gadwa Chowk"></p></div>
+      <div><h2 data-hi="फ़ोन" data-en="Phone"></h2><p><a href="tel:6201742826">6201742826</a></p></div>
+      <div><h2 data-hi="ईमेल" data-en="Email"></h2><p><a href="mailto:pappu.communication.csc@gmail.com">pappu.communication.csc@gmail.com</a></p></div>
+    </div>
+    <p class="legal" data-hi="Pappu Communication एक निजी सेवा केंद्र है। हमारी रसीद व्यावसायिक रसीद है, सरकारी रसीद नहीं।" data-en="Pappu Communication is a private service centre. Our receipts are business receipts, not government receipts."></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var CATS = [
+    { id: 'identity', c: 'var(--cat-identity)', hi: 'पहचान एवं कार्ड', en: 'Identity and cards' },
+    { id: 'certificates', c: 'var(--cat-certificates)', hi: 'प्रमाणपत्र', en: 'Certificates' },
+    { id: 'travel', c: 'var(--cat-travel)', hi: 'पासपोर्ट एवं पुलिस', en: 'Passport and police' },
+    { id: 'labour', c: 'var(--cat-labour)', hi: 'श्रम और पेंशन', en: 'Labour and pension' },
+    { id: 'print', c: 'var(--cat-print)', hi: 'प्रिंटिंग', en: 'Printing' },
+    { id: 'money', c: 'var(--cat-money)', hi: 'बैंकिंग', en: 'Banking' }
+  ];
+  /* Names taken from data/services.seed.json. Fees are unverified, so every tile says "Ask at the counter". */
+  var SERVICES = [
+    ['pan_card', 'identity', 'PAN Card', 'पैन कार्ड'],
+    ['voter_card', 'identity', 'Voter Card', 'वोटर कार्ड'],
+    ['ration_card', 'identity', 'Ration Card', 'राशन कार्ड'],
+    ['aadhaar_correction', 'identity', 'Aadhaar address and name correction', 'आधार में पता और नाम सुधार'],
+    ['birth_certificate', 'certificates', 'Birth Certificate', 'जन्म प्रमाणपत्र'],
+    ['obc_ncl', 'certificates', 'OBC Non-Creamy Layer Certificate', 'ओबीसी एनसीएल प्रमाणपत्र'],
+    ['ews', 'certificates', 'EWS Certificate', 'ईडब्ल्यूएस प्रमाणपत्र'],
+    ['passport', 'travel', 'Passport', 'पासपोर्ट'],
+    ['police_verification', 'travel', 'Police Verification', 'पुलिस वेरिफिकेशन'],
+    ['eshram_registration', 'labour', 'e-Shram Card Registration', 'ई-श्रम कार्ड रजिस्ट्रेशन'],
+    ['pensioner_life_certificate', 'labour', 'Pensioner Life Certificate', 'पेंशनभोगी जीवन प्रमाण'],
+    ['passport_photo', 'print', 'Passport-size Photo', 'पासपोर्ट फोटो'],
+    ['photostat', 'print', 'Photocopy', 'फोटो स्टेट'],
+    ['aeps_withdrawal', 'money', 'Cash withdrawal with Aadhaar, all banks', 'आधार से सभी बैंकों का पैसा निकासी']
+  ];
+  var STATUSES = [
+    ['submitted', 'i-send', 'Submitted', 'जमा हुआ'],
+    ['review', 'i-eye', 'Under review', 'जांच में'],
+    ['docs', 'i-doc', 'Documents required', 'कागज़ चाहिए'],
+    ['processing', 'i-gear', 'Processing', 'प्रक्रिया में'],
+    ['completed', 'i-check', 'Completed', 'पूरा हुआ'],
+    ['rejected', 'i-x', 'Rejected', 'अस्वीकृत'],
+    ['cancelled', 'i-ban', 'Cancelled', 'रद्द']
+  ];
+  var ROWS = [
+    ['PC-2612-K7M4QX', 0, 'Sample A', 'completed'],
+    ['PC-2612-H3T9WD', 3, 'Sample B', 'processing'],
+    ['PC-2612-R8N2ZV', 8, 'Sample C', 'docs']
+  ];
+
+  var lang = 'hi', activeCat = null;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function svgUse(id) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#' + id);
+    s.appendChild(u);
+    return s;
+  }
+  function catOf(id) { return CATS.filter(function (c) { return c.id === id; })[0]; }
+  function name(s, l) { return l === 'hi' ? s[3] : s[2]; }
+
+  function buildChips() {
+    var box = $('#chips'); box.textContent = '';
+    var all = el('button', { type: 'button', 'class': 'chip', 'aria-pressed': String(activeCat === null) }, lang === 'hi' ? 'सभी' : 'All');
+    all.onclick = function () { activeCat = null; render(); };
+    box.appendChild(all);
+    CATS.forEach(function (c) {
+      var b = el('button', { type: 'button', 'class': 'chip', 'aria-pressed': String(activeCat === c.id) }, c[lang]);
+      b.onclick = function () { activeCat = activeCat === c.id ? null : c.id; render(); };
+      box.appendChild(b);
+    });
+  }
+
+  function buildTiles() {
+    var q = $('#q').value.trim().toLowerCase();
+    var box = $('#tiles'); box.textContent = '';
+    var shown = 0;
+    SERVICES.forEach(function (s) {
+      if (activeCat && s[1] !== activeCat) return;
+      if (q && (s[2] + ' ' + s[3]).toLowerCase().indexOf(q) === -1) return;
+      var cat = catOf(s[1]);
+      var a = el('a', { 'class': 'tile', href: '#services', style: '--c:' + cat.c });
+      a.appendChild(el('span', { 'class': 'n1' }, name(s, lang)));
+      a.appendChild(el('span', { 'class': 'n2' }, name(s, lang === 'hi' ? 'en' : 'hi')));
+      a.appendChild(el('span', { 'class': 'fee' }, lang === 'hi' ? 'काउंटर पर पूछें' : 'Ask at the counter'));
+      box.appendChild(a); shown++;
+    });
+    $('#empty').classList.toggle('on', shown === 0);
+  }
+
+  function buildBadges() {
+    var box = $('#badges'); box.textContent = '';
+    STATUSES.forEach(function (s) {
+      var b = el('span', { 'class': 'badge st-' + s[0] });
+      b.appendChild(svgUse(s[1]));
+      b.appendChild(el('span', null, lang === 'hi' ? s[3] : s[2]));
+      box.appendChild(b);
+    });
+  }
+
+  function buildRows() {
+    var body = $('#rows'); body.textContent = '';
+    ROWS.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, r[0]));
+      tr.appendChild(el('td', null, name(SERVICES[r[1]], lang)));
+      tr.appendChild(el('td', null, r[2]));
+      var st = STATUSES.filter(function (s) { return s[0] === r[3]; })[0];
+      var td = el('td'); var b = el('span', { 'class': 'badge st-' + st[0] });
+      b.appendChild(svgUse(st[1])); b.appendChild(el('span', null, lang === 'hi' ? st[3] : st[2]));
+      td.appendChild(b); tr.appendChild(td); body.appendChild(tr);
+    });
+  }
+
+  function buildSelect() {
+    var sel = $('#f3'); sel.textContent = '';
+    SERVICES.forEach(function (s) { sel.appendChild(el('option', { value: s[0] }, name(s, lang))); });
+  }
+
+  function applyText() {
+    document.documentElement.lang = lang;
+    $$('[data-hi]').forEach(function (n) { n.textContent = n.getAttribute('data-' + lang); });
+    $$('[data-ph-hi]').forEach(function (n) { n.setAttribute('placeholder', n.getAttribute('data-ph-' + lang)); });
+    $('#lang').textContent = lang === 'hi' ? 'English' : 'हिन्दी';
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    $('#theme').textContent = lang === 'hi' ? (dark ? 'हल्का' : 'गहरा') : (dark ? 'Light' : 'Dark');
+  }
+
+  function render() { applyText(); buildChips(); buildTiles(); buildBadges(); buildRows(); buildSelect(); }
+
+  $('#lang').onclick = function () {
+    lang = lang === 'hi' ? 'en' : 'hi';
+    try { localStorage.setItem('pc_lang', lang); } catch (e) {}
+    render();
+  };
+  $('#theme').onclick = function () {
+    var d = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', d);
+    try { localStorage.setItem('pc_theme', d); } catch (e) {}
+    applyText();
+  };
+  $('#q').addEventListener('input', buildTiles);
+  $('#trackForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = $('#result'); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+    var s = $('#stamp'); s.style.animation = 'none'; void s.offsetWidth; s.style.animation = '';
+  });
+
+  try {
+    var l = localStorage.getItem('pc_lang'); if (l === 'hi' || l === 'en') lang = l;
+    var t = localStorage.getItem('pc_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');
+  } catch (e) {}
+  render();
+})();
+</script>
+</body>
+</html>
