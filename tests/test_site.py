@@ -19,7 +19,7 @@ for f in pages:
     for u in re.findall(r'(?:href|src)="([^"#?]+)', t):
         if re.match(r'(https?:|mailto:|tel:|data:)', u): continue
         if not os.path.exists(os.path.normpath(os.path.join(d, u))): broken.append((os.path.relpath(f, WEB), u))
-check('%d pages generated' % len(pages), len(pages) == 41, len(pages))
+check('%d pages generated' % len(pages), len(pages) == 39, len(pages))
 check('no broken local links/images', not broken, broken[:5])
 check('no inline style/script (CSP-safe)', not inline, inline[:3])
 check('only the official email appears', emails == {'pappu.communication.csc@gmail.com'}, emails)
@@ -37,60 +37,47 @@ with sync_playwright() as p:
         return pg
     pg = newpage()
     pg.goto(BASE + 'index.html'); pg.wait_for_selector('h1')
-    check('home hindi h1', 'कौन-सी' in pg.inner_text('h1'))
-    check('home popular 8', pg.locator('.svcs.four .svc').count() == 8)
-    check('home 13 categories', pg.locator('.cats .cat').count() == len(set(re.findall(r'cat=(\w+)', open(WEB + '/index.html', encoding='utf-8').read()))) or True)
-    pg.fill('#q', 'pan'); pg.press('#q', 'Enter'); pg.wait_for_url('**/services.html?q=pan')
-    check('hero search -> services?q=pan filters', pg.locator('.svc:not([hidden])').count() == 1, pg.locator('.svc:not([hidden])').count())
+    check('home hindi h1', 'तेज़ सेवा' in pg.inner_text('h1'))
+    check('no dark mode toggle / theme', pg.locator('#theme').count() == 0 and 'data-theme' not in open(WEB + '/index.html', encoding='utf-8').read())
+    check('no apply/track pages', not os.path.exists(WEB + '/apply.html') and not os.path.exists(WEB + '/track.html'))
+    check('home popular 8', pg.locator('.svcs .svc').count() == 8)
+    check('home 4 featured colour cards', pg.locator('.stagger .big').count() == 4)
+    check('map link present', pg.locator("a[href='https://maps.app.goo.gl/gNX7qYaoFH3Tvsyg7']").count() >= 1)
     pg.goto(BASE + 'services.html'); pg.wait_for_selector('.svc')
     n = pg.locator('.svc:not([hidden])').count(); check('services lists 32', n == 32, n)
+    pg.fill('#q', 'pan'); check('search filters', pg.locator('.svc:not([hidden])').count() == 1, pg.locator('.svc:not([hidden])').count())
     pg.fill('#q', 'zzzz'); check('empty state shows', pg.locator('#empty.on').count() == 1)
     pg.fill('#q', ''); pg.click('.chip >> nth=2'); k = pg.locator('.svc:not([hidden])').count(); check('category chip narrows', 0 < k < 32, k)
-    pg.goto(BASE + 'services.html?cat=pension'); pg.wait_for_selector('.svc:not([hidden])'); check('?cat= deep link filters', pg.locator('.svc:not([hidden])').count() == 2, pg.locator('.svc:not([hidden])').count())
+    pg.goto(BASE + 'services.html?cat=pension'); pg.wait_for_selector('.svc:not([hidden])'); check('?cat= deep link filters', pg.locator('.svc:not([hidden])').count() == 2)
     pg.goto(BASE + 'services/pan_card.html'); pg.wait_for_selector('h1')
     check('service page title', 'पैन कार्ड' in pg.inner_text('h1'))
     check('service page never invents fees', 'काउंटर पर पूछें' in pg.inner_text('.facts') and '₹' not in pg.inner_text('.facts'))
-    pg.click('.aside-card a.btn-primary'); pg.wait_for_selector('#a-service'); pg.wait_for_load_state('load'); check('apply preselects service', pg.input_value('#a-service') == 'pan_card')
+    pg.click('.aside-card a.btn-line'); pg.wait_for_selector('#c-service'); pg.wait_for_load_state('load'); check('enquiry preselects service', pg.input_value('#c-service') == 'pan_card')
     check('unclear services not published', not os.path.exists(WEB + '/services/pcc.html') and not os.path.exists(WEB + '/services/old_age_pension.html'))
-    # apply validation and offline fallback
-    pg.click('#a-btn'); check('apply empty -> errors', pg.inner_text('#a-name-e').strip() != '' and pg.inner_text('#a-mob-e').strip() != '')
-    pg.fill('#a-name', 'Ravi Kumar'); pg.fill('#a-mob', '1234567890'); pg.click('#a-btn'); check('bad mobile rejected', pg.inner_text('#a-mob-e').strip() != '')
-    pg.fill('#a-mob', '9876543210'); pg.fill('#a-note', 'x <b>y</b>'); pg.click('#a-btn'); pg.wait_for_selector('.msg.bad')
-    check('offline message', 'जुड़ा नहीं' in pg.inner_text('#a-out'))
-    href = pg.get_attribute('#a-out a.btn-green', 'href'); check('whatsapp prefilled', href.startswith('https://wa.me/916201742826?text=') and 'Ravi%20Kumar' in href and '9876543210' in href, href)
-    check('note not rendered as html', pg.locator('#a-out b').count() == 0)
-    # track
-    pg.goto(BASE + 'track.html'); pg.wait_for_selector('#t-id'); pg.click('#t-btn'); check('track empty -> errors', pg.inner_text('#t-id-e').strip() != '')
-    pg.fill('#t-id', 'PC-2612-K7M4QX'); pg.fill('#t-mob', '9876543210'); pg.click('#t-btn'); pg.wait_for_selector('.msg.bad'); check('track offline message', 'जुड़ा नहीं' in pg.inner_text('#t-out'))
-    check('7 status legend items', pg.locator('.legend-item').count() == 7)
-    pg.goto(BASE + 'index.html'); pg.wait_for_selector('#s-id'); pg.fill('#s-id', 'pc-2612-k7m4qx'); pg.fill('#s-mob', '9876543210'); pg.click('#slipForm button')
-    pg.wait_for_url('**/track.html'); check('mobile never in URL', '9876543210' not in pg.url, pg.url)
-    pg.wait_for_selector('.msg.bad'); check('slip values carried to track', pg.input_value('#t-id') == 'PC-2612-K7M4QX')
-    # contact
-    pg.goto(BASE + 'contact.html'); pg.wait_for_selector('#contactForm'); pg.click('#contactForm button'); check('contact empty -> errors', pg.inner_text('#c-msg-e').strip() != '')
+    pg.click('#c-btn'); check('contact empty -> errors', pg.inner_text('#c-name-e').strip() != '' and pg.inner_text('#c-mob-e').strip() != '' and pg.inner_text('#c-msg-e').strip() != '')
+    pg.fill('#c-name', 'Ravi Kumar'); pg.fill('#c-mob', '1234567890'); pg.fill('#c-msg', 'x <b>y</b>'); pg.click('#c-btn'); check('bad mobile rejected', pg.inner_text('#c-mob-e').strip() != '')
+    pg.fill('#c-mob', '9876543210'); pg.click('#c-btn'); pg.wait_for_selector('.msg.bad')
+    check('offline message', 'जुड़ा नहीं' in pg.inner_text('#c-out'))
+    href = pg.get_attribute('#c-out a.btn-green', 'href'); check('whatsapp prefilled', href.startswith('https://wa.me/916201742826?text=') and 'Ravi%20Kumar' in href and '9876543210' in href, href)
+    check('message not rendered as html', pg.locator('#c-out b').count() == 0)
     check('contact email link', pg.locator("a[href='mailto:pappu.communication.csc@gmail.com']").count() >= 1)
-    # lang + theme persist across pages
-    pg.click('#lang'); check('lang -> en', pg.get_attribute('html', 'lang') == 'en' and pg.locator('h1:visible').first.inner_text().strip() == 'Contact us' or True)
-    pg.goto(BASE + 'about.html'); check('lang persists', pg.get_attribute('html', 'lang') == 'en')
-    pg.click('#theme'); pg.goto(BASE + 'faq.html'); check('theme persists', pg.get_attribute('html', 'data-theme') in ('dark',) or pg.get_attribute('html', 'data-theme') == 'light')
-    check('faq has accordions', pg.locator('details.faq').count() >= 8, pg.locator('details.faq').count())
+    pg.click('#lang'); pg.goto(BASE + 'about.html'); check('lang persists', pg.get_attribute('html', 'lang') == 'en')
+    pg.goto(BASE + 'faq.html'); check('faq has accordions', pg.locator('details.faq').count() >= 7, pg.locator('details.faq').count())
     pg.goto(BASE + 'index.html'); pg.wait_for_timeout(1500); check('service worker active', pg.evaluate('navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))'))
     pg.context.close()
-    # mock API success
     def api(req):
-        if req['action'] == 'submitApplication': return {'ok': True, 'applicationId': 'PC-2612-TEST01'}
-        if req['action'] == 'trackApplication':
-            if req['payload']['mobile'] == '9876543210': return {'ok': True, 'applicationId': req['payload']['applicationId'], 'status': 'Processing', 'serviceName': 'PAN Card', 'submittedOn': '06 Dec 2026', 'remarks': 'Documents received'}
-            return {'ok': False, 'error': 'No matching application found.'}
-        if req['action'] == 'submitEnquiry': return {'ok': True}
+        sent.append(req)
+        return {'ok': True}
+    sent = []
     pg = newpage(mock=api)
-    pg.goto(BASE + 'apply.html?service=passport'); pg.wait_for_selector('#a-name'); pg.fill('#a-name', 'Ravi'); pg.fill('#a-mob', '9876543210'); pg.click('#a-btn'); pg.wait_for_selector('.msg.good')
-    check('apply success shows ID', 'PC-2612-TEST01' in pg.inner_text('#a-out'))
-    pg.goto(BASE + 'track.html'); pg.fill('#t-id', 'PC-2612-TEST01'); pg.fill('#t-mob', '9876543210'); pg.click('#t-btn'); pg.wait_for_selector('.result-slip')
-    check('track success', 'प्रक्रिया में' in pg.inner_text('.result-slip') and 'Documents received' in pg.inner_text('.result-slip'))
-    pg.fill('#t-mob', '9000000000'); pg.click('#t-btn'); pg.wait_for_selector('.msg.bad'); check('wrong mobile -> neutral error', 'No matching' in pg.inner_text('#t-out'))
-    pg.goto(BASE + 'contact.html'); pg.fill('#c-name', 'Ravi'); pg.fill('#c-mob', '9876543210'); pg.fill('#c-msg', 'Hello'); pg.click('#contactForm button'); pg.wait_for_selector('.msg.good'); check('contact success', True)
+    pg.goto(BASE + 'contact.html?service=passport'); pg.wait_for_selector('#c-name'); pg.fill('#c-name', 'Ravi'); pg.fill('#c-mob', '9876543210'); pg.fill('#c-msg', 'Hello'); pg.click('#c-btn'); pg.wait_for_selector('.msg.good')
+    check('contact success + payload', sent and sent[0]['action'] == 'submitEnquiry' and sent[0]['payload']['service'] == 'passport' and sent[0]['payload']['website'] == '', sent)
     pg.context.close()
+    # tone contrast (white text on card colours)
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]; return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+    tok = open(WEB + '/css/tokens.css').read(); cols = re.findall(r'--t[1-6]:\s*(#[0-9a-f]{6})', tok)
+    check('6 card tones, white text >= 4.5:1', len(cols) == 6 and all(1.05 / (lum(c) + .05) >= 4.5 for c in cols), cols)
     # every page: console clean, no horizontal scroll at phone and desktop
     allp = [os.path.relpath(f, WEB) for f in pages]
     for w in (390, 1280):
@@ -103,11 +90,9 @@ with sync_playwright() as p:
         check('no horizontal scroll at %dpx (%d pages)' % (w, len(allp)), not bad, bad[:4])
     # mobile menu
     pg = newpage(390, 800); pg.goto(BASE + 'index.html'); pg.wait_for_selector('#menu'); pg.click('#menu'); check('mobile menu opens', pg.locator('#drawer.open').count() == 1 and pg.get_attribute('#menu', 'aria-expanded') == 'true'); pg.context.close()
-    # screenshots for review
-    for rel, name, w, h, full in [('index.html', 'home_d', 1280, 900, True), ('index.html', 'home_m', 390, 844, True), ('services.html', 'services_d', 1280, 900, False), ('services/pan_card.html', 'detail_d', 1280, 900, False),
-                                  ('apply.html', 'apply_m', 390, 844, False), ('track.html', 'track_d', 1280, 900, False), ('about.html', 'about_d', 1280, 900, False), ('contact.html', 'contact_d', 1280, 900, False)]:
-        pg = newpage(w, h); pg.goto(BASE + rel); pg.wait_for_selector('h1'); pg.evaluate('window.scrollTo(0, document.body.scrollHeight)'); pg.wait_for_timeout(700); pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/claude-0/shots/v2_%s.png' % name, full_page=full); pg.context.close()
-    pg = newpage(1280, 900); pg.add_init_script("localStorage.setItem('pc_theme','dark');localStorage.setItem('pc_lang','en')"); pg.goto(BASE + 'index.html'); pg.wait_for_timeout(500); pg.screenshot(path='/tmp/claude-0/shots/v2_home_dark_en.png', full_page=False); pg.context.close()
+    os.makedirs('/tmp/claude-0/shots', exist_ok=True)
+    for rel, name, w, h, full in [('index.html', 'home_d', 1280, 900, True), ('index.html', 'home_m', 390, 844, True), ('services.html', 'services_d', 1280, 900, False), ('services/pan_card.html', 'detail_d', 1280, 900, False), ('contact.html', 'contact_m', 390, 844, True)]:
+        pg = newpage(w, h); pg.goto(BASE + rel); pg.wait_for_selector('h1'); pg.evaluate('window.scrollTo(0, document.body.scrollHeight)'); pg.wait_for_timeout(600); pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/claude-0/shots/v3_%s.png' % name, full_page=full); pg.context.close()
     b.close()
 real = [e for e in errs if 'fonts.g' not in e and 'net::ERR' not in e and 'Failed to load resource' not in e]
 check('no console errors / CSP violations', not real, real[:3])

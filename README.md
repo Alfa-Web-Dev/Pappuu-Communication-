@@ -19,3 +19,7 @@ Static, bilingual (Hindi and English) multi-page site in `web/`: home, services,
 - Online apply and tracking need the backend. Until `apiUrl` in `web/js/config.js` is set, forms explain this and offer WhatsApp or a phone call.
 - Only services whose poster text was clear are published (32 of 52).
 - Browser test: `tests/test_site.py` (needs Playwright and Chrome, server on port 8765).
+
+
+## Update (Dec 7)
+Site redesigned (white premium theme, no dark mode, no Apply/Track). Contact form backend: `apps-script/Code.gs` (mock-tested only; deploy per `docs/APPS_SCRIPT_SETUP.md`). Logo kit: `tools/build_logo.py`. Tests: `python3 -I tests/test_site.py`, `node tests/test_apps_script.js`.

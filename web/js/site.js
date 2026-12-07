@@ -32,21 +32,16 @@
   function waLink(t) { return 'https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(t); }
   var MOBILE = /^[6-9][0-9]{9}$/;
 
-  /* ----- language, theme, menu ----- */
+  /* ----- language, menu ----- */
   function paintToggles() {
-    var l = $('#lang'), t = $('#theme'); if (!l || !t) return;
+    var l = $('#lang'); if (!l) return;
     l.textContent = lang() === 'hi' ? 'EN' : 'हि'; l.title = lang() === 'hi' ? 'English' : 'हिन्दी';
-    var dark = root.getAttribute('data-theme') === 'dark';
-    t.textContent = dark ? '\u2600' : '\u263E'; t.title = lang() === 'hi' ? (dark ? 'हल्की थीम' : 'गहरी थीम') : (dark ? 'Light theme' : 'Dark theme');
     $$('[data-ph-hi]').forEach(function (n) { n.setAttribute('placeholder', n.getAttribute('data-ph-' + lang())); });
     $$('option[data-hi]').forEach(function (o) { o.textContent = o.getAttribute('data-' + lang()); });
     var c = $('#count'); if (c) updateCount();
   }
   var langBtn = $('#lang'); if (langBtn) langBtn.addEventListener('click', function () {
     var n = lang() === 'hi' ? 'en' : 'hi'; root.lang = n; try { localStorage.setItem('pc_lang', n); } catch (e) {} paintToggles();
-  });
-  var themeBtn = $('#theme'); if (themeBtn) themeBtn.addEventListener('click', function () {
-    var d = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', d); try { localStorage.setItem('pc_theme', d); } catch (e) {} paintToggles();
   });
   var menu = $('#menu'), drawer = $('#drawer');
   if (menu && drawer) menu.addEventListener('click', function () {
@@ -96,78 +91,25 @@
       h('a', { 'class': 'btn btn-ghost btn-sm', href: 'tel:' + B.phone, text: B.phone })));
   }
 
-  /* ----- home slip -> track (values kept in session memory, never in the URL) ----- */
-  var slip = $('#slipForm');
-  if (slip) slip.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var id = $('#s-id'), mb = $('#s-mob');
-    var ok = err(id, id.value.trim() ? '' : m('e_id')); ok = err(mb, MOBILE.test(mb.value.trim()) ? '' : m('e_mobile')) && ok;
-    if (!ok) return;
-    try { sessionStorage.setItem('pc_track', JSON.stringify({ id: id.value.trim().toUpperCase(), mobile: mb.value.trim() })); } catch (x) {}
-    location.href = 'track.html';
-  });
-
-  /* ----- apply ----- */
-  var af = $('#applyForm');
-  if (af) {
-    var sel = $('#a-service'), pre = new URLSearchParams(location.search).get('service');
-    if (pre) sel.value = pre;
-    var out = $('#a-out'), btn = $('#a-btn');
-    af.addEventListener('submit', function (e) {
-      e.preventDefault(); out.textContent = '';
-      var nm = $('#a-name'), mb = $('#a-mob'), note = $('#a-note');
-      var ok = err(nm, nm.value.trim().length >= 2 ? '' : m('e_name'));
-      ok = err(mb, MOBILE.test(mb.value.trim()) ? '' : m('e_mobile')) && ok;
-      ok = err(sel, sel.value ? '' : m('e_service')) && ok;
-      if (!ok) return;
-      var label = sel.options[sel.selectedIndex].textContent;
-      var wa = 'Pappu Communication: ' + label + '\nName: ' + nm.value.trim() + '\nMobile: ' + mb.value.trim() + (note.value.trim() ? '\nNote: ' + note.value.trim() : '');
-      btn.disabled = true;
-      api('submitApplication', { name: nm.value.trim(), mobile: mb.value.trim(), serviceId: sel.value, note: note.value.trim() }).then(function (r) {
-        btn.disabled = false;
-        if (r && r.ok && r.applicationId) { out.appendChild(h('div', { 'class': 'msg good' }, m('submitted') + ' ', h('b', { text: r.applicationId }), ' ' + m('keep'))); af.reset(); }
-        else { out.appendChild(h('div', { 'class': 'msg bad', text: (r && r.error) || m('net') })); }
-      }).catch(function (x) {
-        btn.disabled = false;
-        out.appendChild(h('div', { 'class': 'msg bad', text: x && x.offline ? m('offline') : m('net') })); fallbackActions(out, wa);
-      });
-    });
-  }
-
-  /* ----- track ----- */
-  var tf = $('#trackForm');
-  if (tf) {
-    var tid = $('#t-id'), tmb = $('#t-mob'), tout = $('#t-out'), tbtn = $('#t-btn');
-    function run() {
-      tout.textContent = '';
-      var ok = err(tid, tid.value.trim() ? '' : m('e_id')); ok = err(tmb, MOBILE.test(tmb.value.trim()) ? '' : m('e_mobile')) && ok;
-      if (!ok) return; tbtn.disabled = true;
-      api('trackApplication', { applicationId: tid.value.trim().toUpperCase(), mobile: tmb.value.trim() }).then(function (r) {
-        tbtn.disabled = false;
-        if (!r || !r.ok) { tout.appendChild(h('div', { 'class': 'msg bad', text: (r && r.error) || m('net') })); return; }
-        var st = M.st[r.status] || [r.status, r.status];
-        var box = h('div', { 'class': 'result-slip' }, h('div', { 'class': 'id', text: r.applicationId }), h('div', { 'class': 'meta', text: (r.serviceName || '') + (r.submittedOn ? ', ' + r.submittedOn : '') }),
-          h('span', { 'class': 'stamp', text: st[lang() === 'hi' ? 0 : 1] }));
-        if (r.remarks) box.appendChild(h('p', { text: r.remarks }));
-        tout.appendChild(h('div', { 'class': 'result' }, box));
-      }).catch(function (x) { tbtn.disabled = false; tout.appendChild(h('div', { 'class': 'msg bad', text: x && x.offline ? m('offline_track') : m('net') })); });
-    }
-    tf.addEventListener('submit', function (e) { e.preventDefault(); run(); });
-    try { var saved = JSON.parse(sessionStorage.getItem('pc_track') || 'null'); if (saved) { sessionStorage.removeItem('pc_track'); tid.value = saved.id; tmb.value = saved.mobile; run(); } } catch (x) {}
-  }
-
   /* ----- contact ----- */
   var cf = $('#contactForm');
-  if (cf) cf.addEventListener('submit', function (e) {
-    e.preventDefault(); var o = $('#c-out'); o.textContent = '';
-    var nm = $('#c-name'), mb = $('#c-mob'), ms = $('#c-msg');
-    var ok = err(nm, nm.value.trim().length >= 2 ? '' : m('e_name')); ok = err(mb, MOBILE.test(mb.value.trim()) ? '' : m('e_mobile')) && ok; ok = err(ms, ms.value.trim() ? '' : m('e_msg')) && ok;
-    if (!ok) return;
-    var wa = 'Pappu Communication enquiry\nName: ' + nm.value.trim() + '\nMobile: ' + mb.value.trim() + '\n' + ms.value.trim();
-    api('submitEnquiry', { name: nm.value.trim(), mobile: mb.value.trim(), message: ms.value.trim() }).then(function (r) {
-      if (r && r.ok) { o.appendChild(h('div', { 'class': 'msg good', text: m('sent') })); cf.reset(); } else { o.appendChild(h('div', { 'class': 'msg bad', text: (r && r.error) || m('net') })); }
-    }).catch(function (x) { o.appendChild(h('div', { 'class': 'msg bad', text: x && x.offline ? m('offline') : m('net') })); fallbackActions(o, wa); });
-  });
+  if (cf) {
+    var csel = $('#c-service'), pre = new URLSearchParams(location.search).get('service');
+    if (pre && csel) csel.value = pre;
+    cf.addEventListener('submit', function (e) {
+      e.preventDefault(); var o = $('#c-out'), btn = $('#c-btn'); o.textContent = '';
+      var nm = $('#c-name'), mb = $('#c-mob'), ms = $('#c-msg');
+      var ok = err(nm, nm.value.trim().length >= 2 ? '' : m('e_name')); ok = err(mb, MOBILE.test(mb.value.trim()) ? '' : m('e_mobile')) && ok; ok = err(ms, ms.value.trim() ? '' : m('e_msg')) && ok;
+      if (!ok) return;
+      var svc = csel && csel.value ? csel.options[csel.selectedIndex].textContent : '';
+      var wa = 'Pappu Communication enquiry' + (svc ? '\nService: ' + svc : '') + '\nName: ' + nm.value.trim() + '\nMobile: ' + mb.value.trim() + '\n' + ms.value.trim();
+      btn.disabled = true;
+      api('submitEnquiry', { name: nm.value.trim(), mobile: mb.value.trim(), service: csel ? csel.value : '', message: ms.value.trim(), website: $('#c-web').value }).then(function (r) {
+        btn.disabled = false;
+        if (r && r.ok) { o.appendChild(h('div', { 'class': 'msg good', text: m('sent') })); cf.reset(); } else { o.appendChild(h('div', { 'class': 'msg bad', text: (r && r.error) || m('net') })); }
+      }).catch(function (x) { btn.disabled = false; o.appendChild(h('div', { 'class': 'msg bad', text: x && x.offline ? m('offline') : m('net') })); fallbackActions(o, wa); });
+    });
+  }
 
   paintToggles();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', function () { navigator.serviceWorker.register((document.body.getAttribute('data-root') || '') + 'sw.js').catch(function () {}); });
