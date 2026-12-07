@@ -40,7 +40,7 @@ with sync_playwright() as p:
     check('home hindi h1', 'तेज़ सेवा' in pg.inner_text('h1'))
     check('no dark mode toggle / theme', pg.locator('#theme').count() == 0 and 'data-theme' not in open(WEB + '/index.html', encoding='utf-8').read())
     check('no apply/track pages', not os.path.exists(WEB + '/apply.html') and not os.path.exists(WEB + '/track.html'))
-    check('home popular 8', pg.locator('.svcs .svc').count() == 8)
+    check('home popular carousel 8 slides', pg.locator('.slide').count() == 8)
     check('home 4 featured colour cards', pg.locator('.stagger .big').count() == 4)
     check('map link present', pg.locator("a[href='https://maps.app.goo.gl/gNX7qYaoFH3Tvsyg7']").count() >= 1)
     pg.goto(BASE + 'services.html'); pg.wait_for_selector('.svc')
@@ -76,8 +76,15 @@ with sync_playwright() as p:
     # tone contrast (white text on card colours)
     def lum(h):
         c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; c = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in c]; return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
-    tok = open(WEB + '/css/tokens.css').read(); cols = re.findall(r'--t[1-6]:\s*(#[0-9a-f]{6})', tok)
-    check('6 card tones, white text >= 4.5:1', len(cols) == 6 and all(1.05 / (lum(c) + .05) >= 4.5 for c in cols), cols)
+    tok = open(WEB + '/css/tokens.css').read(); cols = re.findall(r'--p[1-6]:\s*(#[0-9a-f]{6})', tok); ink = '#14183a'
+    check('6 pastel tones, ink text >= 4.5:1', len(cols) == 6 and all((lum(c) + .05) / (lum(ink) + .05) >= 4.5 for c in cols), cols)
+    pg = newpage(); pg.goto(BASE + 'index.html'); pg.wait_for_selector('.slide')
+    check('header is black', pg.evaluate("getComputedStyle(document.querySelector('.top')).backgroundColor") == 'rgb(10, 10, 12)')
+    check('no language button in header', pg.locator('.top #lang').count() == 0 and pg.locator('footer #lang').count() == 1)
+    check('full brand name in header', 'Pappu' in pg.inner_text('.top .brand') and 'Communication' in pg.inner_text('.top .brand'))
+    x0 = pg.evaluate("document.querySelector('.car-track').scrollLeft"); pg.click('.car-btn[data-dir="1"]'); pg.wait_for_timeout(900)
+    check('carousel next scrolls', pg.evaluate("document.querySelector('.car-track').scrollLeft") > x0)
+    pg.context.close()
     # every page: console clean, no horizontal scroll at phone and desktop
     allp = [os.path.relpath(f, WEB) for f in pages]
     for w in (390, 1280):
@@ -92,7 +99,7 @@ with sync_playwright() as p:
     pg = newpage(390, 800); pg.goto(BASE + 'index.html'); pg.wait_for_selector('#menu'); pg.click('#menu'); check('mobile menu opens', pg.locator('#drawer.open').count() == 1 and pg.get_attribute('#menu', 'aria-expanded') == 'true'); pg.context.close()
     os.makedirs('/tmp/claude-0/shots', exist_ok=True)
     for rel, name, w, h, full in [('index.html', 'home_d', 1280, 900, True), ('index.html', 'home_m', 390, 844, True), ('services.html', 'services_d', 1280, 900, False), ('services/pan_card.html', 'detail_d', 1280, 900, False), ('contact.html', 'contact_m', 390, 844, True)]:
-        pg = newpage(w, h); pg.goto(BASE + rel); pg.wait_for_selector('h1'); pg.evaluate('window.scrollTo(0, document.body.scrollHeight)'); pg.wait_for_timeout(600); pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/claude-0/shots/v3_%s.png' % name, full_page=full); pg.context.close()
+        pg = newpage(w, h); pg.goto(BASE + rel); pg.wait_for_selector('h1'); pg.evaluate('(async()=>{for(let y=0;y<document.body.scrollHeight;y+=400){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,120));}window.scrollTo(0,0);})()'); pg.wait_for_timeout(1200); pg.screenshot(path='/tmp/claude-0/shots/v4_%s.png' % name, full_page=full); pg.context.close()
     b.close()
 real = [e for e in errs if 'fonts.g' not in e and 'net::ERR' not in e and 'Failed to load resource' not in e]
 check('no console errors / CSP violations', not real, real[:3])

@@ -33,11 +33,11 @@ NAV = [('index.html', 'होम', 'Home'), ('services.html', 'सेवाए�
 def head(R, title_hi, title_en, desc):
     return ('<!doctype html>\n<html lang="hi">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src \'self\' data:; connect-src \'self\' https://script.google.com https://script.googleusercontent.com; base-uri \'none\'; form-action \'self\'; object-src \'none\'">\n'
-            '<title>%s | %s | Pappu Communication</title>\n<meta name="description" content="%s">\n<meta name="theme-color" content="#ffffff">\n'
+            '<title>%s | %s | Pappu Communication</title>\n<meta name="description" content="%s">\n<meta name="theme-color" content="#0a0a0c">\n'
             '<meta property="og:title" content="%s | Pappu Communication"><meta property="og:description" content="%s"><meta property="og:image" content="%sbrand/og-image.png">\n'
             '<link rel="manifest" href="%smanifest.webmanifest"><link rel="icon" href="%sbrand/logo-mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="%sbrand/icon-192.png">\n'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-            '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">\n'
+            '<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">\n'
             '<link rel="stylesheet" href="%scss/tokens.css"><link rel="stylesheet" href="%scss/site.css">\n<script src="%sjs/boot.js"></script>\n</head>\n'
             % (E(title_hi), E(title_en), E(desc), E(title_en), E(desc), R, R, R, R, R, R, R))
 
@@ -48,8 +48,7 @@ def header(R, current):
             '<header class="top"><div class="container bar">'
             '<a class="brand" href="%sindex.html" aria-label="Pappu Communication">%s<b>Pappu <i>Communication</i></b></a>'
             '<nav class="main" aria-label="Main">%s</nav>'
-            '<div class="bar-end"><button class="pill-btn" id="lang" type="button" aria-label="Language / भाषा"></button>'
-            '<a class="btn btn-dark btn-sm call-top" href="tel:%s">%s</a>'
+            '<div class="bar-end"><a class="btn btn-gold btn-sm call-top" href="tel:%s" aria-label="Call 6201742826"><span aria-hidden="true">&#9742;</span><span class="call-t">%s</span></a>'
             '<button class="pill-btn menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu / मेनू"><span></span><span></span></button></div>'
             '</div><nav class="drawer" id="drawer" aria-label="Menu">%s</nav></header>\n<main id="main">\n'
             % (R, bi('मुख्य सामग्री पर जाएं', 'Skip to content'), R, brand_img(R, 'logo-mark.svg', 44), links, PHONE, bi('कॉल करें', 'Call') , drawer))
@@ -58,10 +57,10 @@ def footer(R):
     cl = ''.join('<a href="%sservices.html?cat=%s">%s</a>' % (R, c, cname(c)) for c in CATS_USED[:6])
     ql = ''.join('<a href="%s%s">%s</a>' % (R, p, bi(hi, en)) for p, hi, en in NAV[1:]) + '<a href="%sprivacy.html">%s</a>' % (R, bi('गोपनीयता', 'Privacy'))
     return ('</main>\n<footer><div class="container"><div class="foot-card"><div class="f-grid">'
-            '<div><div class="f-brand">%s<b>Pappu Communication</b></div><p>%s</p><p>%s</p></div>'
+            '<div><div class="f-brand">%s<b>Pappu Communication</b></div><p class="script">%s</p><p>%s</p></div>'
             '<div><h2>%s</h2>%s</div><div><h2>%s</h2>%s</div>'
             '<div><h2>%s</h2><a href="tel:%s">%s</a><a href="https://wa.me/%s">WhatsApp</a><a href="mailto:%s">%s</a><a href="%s" target="_blank" rel="noopener">%s</a></div></div>'
-            '<div class="f-bottom"><span>&copy; 2026 Pappu Communication, %s</span><p class="f-legal">%s</p></div></div></div></footer>\n'
+            '<div class="f-bottom"><div class="f-row"><span>&copy; 2026 Pappu Communication, %s</span><button class="pill-btn dark" id="lang" type="button" aria-label="Language / भाषा"></button></div><p class="f-legal">%s</p></div></div></div></footer>\n'
             '<script src="%sjs/config.js"></script><script src="%sjs/site.js"></script>\n</body>\n</html>\n'
             % (brand_img(R, 'logo-mark.svg', 44), bi('सेवा ही हमारा संकल्प है।', 'Service is our promise.'), bi('गढ़वा चौक', 'Gadwa Chowk'),
                bi('सेवाएं', 'Services'), cl, bi('लिंक', 'Quick links'), ql, bi('संपर्क', 'Contact'), PHONE, PHONE, WA, EMAIL, EMAIL, MAP, bi('Google Maps पर खोलें', 'Open in Google Maps'),
@@ -76,9 +75,13 @@ def page(path, R, title_hi, title_en, desc, body, current=None):
     open(full, 'w', encoding='utf-8').write(out)
 
 def svc_card(R, s):
-    return ('<a class="svc" href="%sservices/%s.html" data-c="%s" data-s="%s"><span class="ico %s">%s</span><span class="t"><b>%s</b><span class="t2">%s</span></span></a>'
-            % (R, s['id'], s['category'], E((s['name_en'] + ' ' + s['name_hi'] + ' ' + CATS[s['category']]['name_en']).lower()), TONE[s['category']],
+    return ('<a class="svc %s" href="%sservices/%s.html" data-c="%s" data-s="%s"><span class="ico">%s</span><span class="t"><b>%s</b><span class="t2">%s</span></span></a>'
+            % (TONE[s['category']], R, s['id'], s['category'], E((s['name_en'] + ' ' + s['name_hi'] + ' ' + CATS[s['category']]['name_en']).lower()),
                img(R, 'service-3d/' + s['id'], 56), bi(E(s['name_hi']), E(s['name_en'])), bi(E(s['name_en']), E(s['name_hi']))))
+
+def slide(R, s):
+    return ('<a class="slide %s" href="%sservices/%s.html"><span class="slide-ico">%s</span><b>%s</b><span class="t2">%s</span><span class="slide-go">%s <i aria-hidden="true">&#8594;</i></span></a>'
+            % (TONE[s['category']], R, s['id'], img(R, 'service-3d/' + s['id'], 96), bi(E(s['name_hi']), E(s['name_en'])), bi(E(s['name_en']), E(s['name_hi'])), bi('जानकारी देखें', 'View details')))
 
 def big_card(R, c, eager=False):
     n = sum(1 for s in SERVICES if s['category'] == c)
@@ -138,18 +141,21 @@ def p_home():
     R = ''
     hero = ('<section class="hero"><div class="container"><div class="hero-top">'
             '<span class="who">%s<span><b>Pappu Kumar</b><small>%s</small></span></span>'
-            '<h1>%s</h1><p class="lead">%s</p>'
+            '<p class="script hero-script">%s</p><h1>%s</h1><p class="lead">%s</p>'
             '<div class="row-actions"><a class="btn btn-dark btn-lg" href="tel:%s">%s %s</a><a class="btn btn-line btn-lg" href="services.html">%s</a></div></div>'
-            '<div class="stagger">%s</div></div></section>'
+            '<div class="stagger">%s</div></div>%s</section>'
             % (brand_img(R, 'pappu-kumar.jpg', 40, 'Pappu Kumar', 'av'), bi('मैनेजर, गढ़वा चौक', 'Manager, Gadwa Chowk'),
-               bi('तेज़ सेवा।<br>बेहतर सेवा।', 'Fast service.<br>Better service.'),
+               bi('सेवा ही हमारा संकल्प है', 'Service is our promise'), bi('तेज़ सेवा।<br>बेहतर सेवा।', 'Fast service.<br>Better service.'),
                bi('पैन कार्ड, पासपोर्ट, प्रमाणपत्र, पेंशन, प्रिंटिंग, बैंकिंग और टिकट। सब एक जगह।', 'PAN card, passport, certificates, pension, printing, banking and tickets. All in one place.'),
-               PHONE, '&#9742;', PHONE, bi('सेवाएं देखें', 'See services'), ''.join(big_card(R, c, True) for c in FEATURED)))
+               PHONE, '&#9742;', PHONE, bi('सेवाएं देखें', 'See services'), ''.join(big_card(R, c, True) for c in FEATURED),
+               ''.join('<div class="float %s" data-speed="%s" aria-hidden="true"><img src="%sassets/svg/object-3d/%s.svg" alt="" width="%d" height="%d"></div>' % (c, sp, R, o, w, w) for c, sp, o, w in (('f1', '-0.10', 'cube-id_card', 96), ('f2', '0.08', 'coins-gold', 80), ('f3', '-0.06', 'sphere-heart', 72), ('f4', '0.12', 'documents-blue', 88)))))
     allc = '<section class="section"><div class="container"><div class="section-head"><h2>%s</h2></div><div class="chip-row">%s</div></div></section>' % (
         bi('सभी श्रेणियां', 'All categories'), ''.join('<a class="chip-link %s" href="services.html?cat=%s">%s%s</a>' % (TONE[c], c, img(R, 'category-flat/' + c, 26), cname(c)) for c in CATS_USED))
-    pop = '<section class="section"><div class="container"><div class="section-head"><h2>%s</h2><a class="btn btn-line btn-sm" href="services.html">%s</a></div><div class="svcs">%s</div></div></section>' % (
-        bi('लोकप्रिय सेवाएं', 'Popular services'), bi('सभी सेवाएं', 'All services'), ''.join(svc_card(R, BY_ID[i]) for i in POPULAR))
-    owner = ('<section class="section"><div class="container"><div class="owner"><div class="owner-photo">%s</div><div class="owner-body"><h2>%s</h2><p>%s</p><p class="sign"><b>Pappu Kumar</b><span>%s</span></p>'
+    pop = ('<section class="section band-lav"><div class="container"><div class="section-head"><h2>%s</h2><div class="car-ctl"><button class="car-btn" type="button" data-dir="-1" aria-label="Previous">&#8249;</button><button class="car-btn" type="button" data-dir="1" aria-label="Next">&#8250;</button></div></div>'
+           '<div class="carousel" data-carousel><div class="car-track" tabindex="0" role="group" aria-label="%s">%s</div></div>'
+           '<p class="center"><a class="btn btn-dark btn-sm" href="services.html">%s</a></p></div></section>' % (
+        bi('लोकप्रिय सेवाएं', 'Popular services'), 'Popular services', ''.join(slide(R, BY_ID[i]) for i in POPULAR), bi('सभी सेवाएं देखें', 'See all services')))
+    owner = ('<section class="section"><div class="container"><div class="owner"><div class="owner-photo">%s</div><div class="owner-body"><h2>%s</h2><p>%s</p><p class="sign"><b class="script">Pappu Kumar</b><span>%s</span></p>'
              '<div class="row-actions"><a class="btn btn-dark" href="tel:%s">%s</a><a class="btn btn-line" href="https://wa.me/%s">WhatsApp</a></div></div></div></div></section>'
              % (brand_img(R, 'pappu-kumar.jpg', 360, 'Pappu Kumar, Pappu Communication'), bi('सेवा ही हमारा संकल्प है।', 'Service is our promise.'),
                 bi('आप दुकान पर आएं या फ़ोन करें, हम बताएंगे कि कौन-सा काम कैसे होगा और कौन-से कागज़ लाने हैं।', 'Visit the shop or call us. We will tell you how the work is done and which papers to bring.'),
@@ -205,7 +211,7 @@ def p_about():
         ('heart', 'बेहतर सेवा', 'Better service', 'हम बताते हैं क्या लाना है और आगे क्या होगा।', 'We tell you what to bring and what happens next.'),
         ('shield', 'भरोसा', 'Trust', 'ओटीपी, पिन या पासवर्ड कभी नहीं मांगते।', 'We never ask for OTP, PIN or password.')))
     body = (phead('हमारे बारे में', 'About us', 'Pappu Communication, गढ़वा चौक का सेवा केंद्र।', 'Pappu Communication, the service centre at Gadwa Chowk.')
-            + '<div class="container main-pad"><div class="owner"><div class="owner-photo">%s</div><div class="owner-body"><h2>%s</h2><p>%s</p><p class="sign"><b>Pappu Kumar</b><span>%s</span></p></div></div>'
+            + '<div class="container main-pad"><div class="owner"><div class="owner-photo">%s</div><div class="owner-body"><h2>%s</h2><p>%s</p><p class="sign"><b class="script">Pappu Kumar</b><span>%s</span></p></div></div>'
               '<div class="section"><div class="section-head"><h2>%s</h2></div><div class="why">%s</div></div>'
               '<div class="section">%s</div></div>'
               % (brand_img(R, 'pappu-kumar.jpg', 360, 'Pappu Kumar'), bi('हम क्या करते हैं', 'What we do'),

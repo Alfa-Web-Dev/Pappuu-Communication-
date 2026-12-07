@@ -1,12 +1,16 @@
-/* Pappu Communication design tokens v3: clean white, one light theme only.
-   Card tones carry white text; each is >= 4.5:1 against #fff (checked in tests/test_site.py).
-   Marigold is a fill only, never text on white. */
+/* Pappu Communication design tokens v4: light pastel pages, black header and footer.
+   Pastel card fills (--p*) carry dark ink text (>= 4.5:1, checked in tests); --t* are the deeper shades used for shadows and accents.
+   Gold is a fill only, never text on white. */
 :root {
-  --ink: #0f1b3d; --muted: #52607f; --line: #e4e8f1; --bg: #ffffff; --soft: #f4f6fb;
-  --navy: #12295c; --gold: #ffb41f; --green: #0e7a52; --focus: #1b5fd6; --danger: #b42b27;
+  --ink: #14183a; --muted: #555d7d; --line: #e8e6f3; --bg: #fcfbff; --soft: #f4f1fb;
+  --black: #0a0a0c; --black-2: #1a1a1f; --navy: #12295c; --gold: #ffb41f; --green: #0e7a52; --focus: #1b5fd6; --danger: #b42b27;
+  --p1: #dce8ff; --p2: #d3f3e6; --p3: #ffe2d2; --p4: #e7dfff; --p5: #ffdcea; --p6: #e4f4d0;
   --t1: #3a5fc9; --t2: #0f7a6c; --t3: #b2492f; --t4: #6a4cc0; --t5: #b8326a; --t6: #2f7a3e;
   --font: 'Poppins', 'Noto Sans Devanagari', 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --r-lg: 32px; --r-md: 20px; --r-sm: 14px;
+  --script: 'Kalam', 'Poppins', cursive;
+  --r-lg: 32px; --r-md: 22px; --r-sm: 14px;
+  --sh-1: 0 2px 6px rgba(40, 30, 90, .06), 0 12px 28px -10px rgba(40, 30, 90, .16);
+  --sh-2: 0 4px 10px rgba(40, 30, 90, .08), 0 28px 50px -16px rgba(40, 30, 90, .28);
 }
 html { color-scheme: light; }
 html[lang="hi"] [data-l="en"], html[lang="en"] [data-l="hi"] { display: none !important; }
