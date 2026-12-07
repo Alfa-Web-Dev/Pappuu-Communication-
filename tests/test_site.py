@@ -41,7 +41,7 @@ with sync_playwright() as p:
     check('no dark mode toggle / theme', pg.locator('#theme').count() == 0 and 'data-theme' not in open(WEB + '/index.html', encoding='utf-8').read())
     check('no apply/track pages', not os.path.exists(WEB + '/apply.html') and not os.path.exists(WEB + '/track.html'))
     check('home popular carousel 8 slides', pg.locator('.slide').count() == 8)
-    check('home 4 featured colour cards', pg.locator('.stagger .big').count() == 4)
+    check('home 12 compact category cards', pg.locator('.cats .cat-c').count() == 12, pg.locator('.cats .cat-c').count())
     check('map link present', pg.locator("a[href='https://maps.app.goo.gl/gNX7qYaoFH3Tvsyg7']").count() >= 1)
     pg.goto(BASE + 'services.html'); pg.wait_for_selector('.svc')
     n = pg.locator('.svc:not([hidden])').count(); check('services lists 32', n == 32, n)
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     tok = open(WEB + '/css/tokens.css').read(); cols = re.findall(r'--p[1-6]:\s*(#[0-9a-f]{6})', tok); ink = '#14183a'
     check('6 pastel tones, ink text >= 4.5:1', len(cols) == 6 and all((lum(c) + .05) / (lum(ink) + .05) >= 4.5 for c in cols), cols)
     pg = newpage(); pg.goto(BASE + 'index.html'); pg.wait_for_selector('.slide')
-    check('header is black', pg.evaluate("getComputedStyle(document.querySelector('.top')).backgroundColor") == 'rgb(10, 10, 12)')
+    check('header is black', pg.evaluate("getComputedStyle(document.querySelector('.top')).backgroundColor") == 'rgb(11, 18, 38)')
     check('no language button in header', pg.locator('.top #lang').count() == 0 and pg.locator('footer #lang').count() == 1)
     check('full brand name in header', 'Pappu' in pg.inner_text('.top .brand') and 'Communication' in pg.inner_text('.top .brand'))
     x0 = pg.evaluate("document.querySelector('.car-track').scrollLeft"); pg.click('.car-btn[data-dir="1"]'); pg.wait_for_timeout(900)
