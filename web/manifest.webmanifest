@@ -1,16 +1,36 @@
 {
-  "name": "Pappu Communication",
-  "short_name": "Pappu Comm.",
-  "description": "Pappu Communication, Gadwa Chowk: services, applications and tracking",
-  "start_url": "./#/",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f3f6fc",
-  "theme_color": "#12295c",
-  "lang": "hi",
-  "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+ "name": "Pappu Communication",
+ "short_name": "Pappu Comm.",
+ "description": "Pappu Communication, Gadwa Chowk: services, applications and tracking",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f5f8fe",
+ "theme_color": "#12295c",
+ "lang": "hi",
+ "icons": [
+  {
+   "src": "assets/png/logo/mark-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/png/logo/mark.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/png/logo/mark-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "assets/svg/logo/mark.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
 }

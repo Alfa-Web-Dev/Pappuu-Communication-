@@ -9,10 +9,13 @@ Status: Stage 1 (planning) and Stage 2 (design system) complete. See `docs/PRODU
 
 `data/services.seed.json` lists every service read from the business posters. Fees, documents and eligibility are intentionally empty until the owner verifies them.
 
-## Public website (Stages 3 and 4)
+## Public website
 
-Static site in `web/`. Open `web/index.html` through any web server (for example `python3 -m http.server` inside `web/`). Hindi and English, search, service pages, apply, track, FAQ, contact, dark mode, installable PWA.
+Static, bilingual (Hindi and English) multi-page site in `web/`: home, services, 32 service pages, apply, track, about, FAQ, contact, privacy, 404. Dark mode, installable PWA.
 
-- Online apply and tracking need the backend (Stage 5 and 6). Until `apiUrl` in `web/js/config.js` is set, the site says so and offers WhatsApp or a phone call instead.
-- Only services whose poster text was clear are published (32 of 52). The rest stay hidden until the owner confirms them.
+- View locally: `cd web && python3 -m http.server 8000`. On GitHub Pages the repository root forwards to `web/`.
+- Rebuild pages: `python3 tools/build_site.py`. Rebuild assets: `python3 tools/build_assets.py` then `python3 tools/build_gallery.py`.
+- Asset library (490 designs, SVG and PNG): `web/assets/library.html`.
+- Online apply and tracking need the backend. Until `apiUrl` in `web/js/config.js` is set, forms explain this and offer WhatsApp or a phone call.
+- Only services whose poster text was clear are published (32 of 52).
 - Browser test: `tests/test_site.py` (needs Playwright and Chrome, server on port 8765).
