@@ -266,3 +266,4 @@ footer{background:var(--black);color:#fff;margin-top:24px;padding:56px 0 28px}
 @media(max-width:480px){.container{padding:0 16px}.brand b{font-size:16px}.brand img{width:40px;height:40px}.bar{gap:8px}.card-form{padding:20px}.stagger{padding-left:16px;padding-right:16px;margin-left:-16px;margin-right:-16px}.carousel{margin:0 -16px}.car-track{padding-left:16px;padding-right:16px}}
 @media(max-width:400px){.brand{gap:7px;min-width:0}.brand img{width:36px;height:36px}.brand b{font-size:14.5px}.bar-end{gap:6px}.call-top{padding:0 14px;min-width:44px}.pill-btn{min-width:42px;height:42px}.menu-btn{width:42px}}
 @media(max-width:345px){.brand b{font-size:12.5px}.brand img{width:32px;height:32px}.call-top{padding:0 10px}}
+.mini-contacts,.mini-contacts a,.contact-split>div{overflow-wrap:anywhere;min-width:0}
