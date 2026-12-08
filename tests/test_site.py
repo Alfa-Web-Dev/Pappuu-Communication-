@@ -19,7 +19,7 @@ for f in pages:
     for u in re.findall(r'(?:href|src)="([^"#?]+)', t):
         if re.match(r'(https?:|mailto:|tel:|data:)', u): continue
         if not os.path.exists(os.path.normpath(os.path.join(d, u))): broken.append((os.path.relpath(f, WEB), u))
-check('%d pages generated' % len(pages), len(pages) == 39, len(pages))
+check('%d pages generated' % len(pages), len(pages) == 54, len(pages))
 check('no broken local links/images', not broken, broken[:5])
 check('no inline style/script (CSP-safe)', not inline, inline[:3])
 check('only the official email appears', emails == {'pappu.communication.csc@gmail.com'}, emails)
@@ -32,6 +32,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
         pg.route('**/fonts.g*/**', lambda r: r.abort())
         if mock:
+            pg.route(API + '?action=reviews', lambda r: r.fulfill(content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(REV)))
             pg.route('**/js/config.js', lambda r: r.fulfill(content_type='text/javascript', body="window.PC_CONFIG={business:{name:'Pappu Communication',phone:'6201742826',email:'pappu.communication.csc@gmail.com',whatsapp:'916201742826'},apiUrl:'%s'};" % API))
             pg.route(API, lambda r: r.fulfill(content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(mock(json.loads(r.request.post_data)))))
         return pg
@@ -41,6 +42,11 @@ with sync_playwright() as p:
     check('no dark mode toggle / theme', pg.locator('#theme').count() == 0 and 'data-theme' not in open(WEB + '/index.html', encoding='utf-8').read())
     check('no apply/track pages', not os.path.exists(WEB + '/apply.html') and not os.path.exists(WEB + '/track.html'))
     check('home popular carousel 8 slides', pg.locator('.slide').count() == 8)
+    check('ticker strip present', pg.locator('.ticker .tk').count() >= 6)
+    check('floating whatsapp + call icons', pg.locator('.fab-wa svg').count() == 1 and pg.locator('.fab-call svg').count() == 1)
+    check('no plain WhatsApp/Call text buttons', pg.locator('a.btn:has-text("WhatsApp")').count() == 0)
+    check('reviews section honest empty state (no invented reviews)', pg.locator('.rev-sec .rev-empty').count() == 1 and pg.locator('.rev-sec figure.rev-card').count() == 0)
+    check('how-it-works steps on home', pg.locator('.steps .step').count() == 4)
     check('home 12 compact category cards', pg.locator('.cats .cat-c').count() == 12, pg.locator('.cats .cat-c').count())
     check('map link present', pg.locator("a[href='https://maps.app.goo.gl/gNX7qYaoFH3Tvsyg7']").count() >= 1)
     pg.goto(BASE + 'services.html'); pg.wait_for_selector('.svc')
@@ -58,20 +64,29 @@ with sync_playwright() as p:
     pg.fill('#c-name', 'Ravi Kumar'); pg.fill('#c-mob', '1234567890'); pg.fill('#c-msg', 'x <b>y</b>'); pg.click('#c-btn'); check('bad mobile rejected', pg.inner_text('#c-mob-e').strip() != '')
     pg.fill('#c-mob', '9876543210'); pg.click('#c-btn'); pg.wait_for_selector('.msg.bad')
     check('offline message', 'जुड़ा नहीं' in pg.inner_text('#c-out'))
-    href = pg.get_attribute('#c-out a.btn-green', 'href'); check('whatsapp prefilled', href.startswith('https://wa.me/916201742826?text=') and 'Ravi%20Kumar' in href and '9876543210' in href, href)
+    href = pg.get_attribute('#c-out a.btn-wa', 'href'); check('whatsapp prefilled', href.startswith('https://wa.me/916201742826?text=') and 'Ravi%20Kumar' in href and '9876543210' in href, href)
     check('message not rendered as html', pg.locator('#c-out b').count() == 0)
     check('contact email link', pg.locator("a[href='mailto:pappu.communication.csc@gmail.com']").count() >= 1)
     pg.click('#lang'); pg.goto(BASE + 'about.html'); check('lang persists', pg.get_attribute('html', 'lang') == 'en')
+    pg.goto(BASE + 'reviews.html'); pg.wait_for_selector('#reviewForm'); pg.click('#r-btn')
+    check('review empty -> errors', pg.inner_text('#r-name-e').strip() != '' and pg.inner_text('#r-rate-e').strip() != '' and pg.inner_text('#r-text-e').strip() != '')
+    pg.goto(BASE + 'category/pension.html'); pg.wait_for_selector('.svc'); check('category page lists its 2 services', pg.locator('.svc').count() == 2, pg.locator('.svc').count())
+    pg.goto(BASE + 'safety.html'); check('safety page tips', pg.locator('.why-card').count() == 6)
+    pg.goto(BASE + 'how-it-works.html'); check('how-it-works page steps', pg.locator('.step').count() == 4)
     pg.goto(BASE + 'faq.html'); check('faq has accordions', pg.locator('details.faq').count() >= 7, pg.locator('details.faq').count())
     pg.goto(BASE + 'index.html'); pg.wait_for_timeout(1500); check('service worker active', pg.evaluate('navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))'))
     pg.context.close()
     def api(req):
         sent.append(req)
         return {'ok': True}
+    REV = {'ok': True, 'reviews': [{'name': 'Asha', 'rating': 4, 'text': 'Test <b>review</b>'}]}
     sent = []
     pg = newpage(mock=api)
     pg.goto(BASE + 'contact.html?service=passport'); pg.wait_for_selector('#c-name'); pg.fill('#c-name', 'Ravi'); pg.fill('#c-mob', '9876543210'); pg.fill('#c-msg', 'Hello'); pg.click('#c-btn'); pg.wait_for_selector('.msg.good')
     check('contact success + payload', sent and sent[0]['action'] == 'submitEnquiry' and sent[0]['payload']['service'] == 'passport' and sent[0]['payload']['website'] == '', sent)
+    pg.goto(BASE + 'reviews.html'); pg.wait_for_selector('#reviewForm .stars-in'); pg.fill('#r-name', 'Asha'); pg.click('label[for=rate4]'); pg.fill('#r-text', 'Achha laga'); pg.click('#r-btn'); pg.wait_for_selector('#r-out .msg.good')
+    check('review submit payload', sent[-1]['action'] == 'submitReview' and sent[-1]['payload']['rating'] == 4 and sent[-1]['payload']['website'] == '', sent[-1])
+    pg.goto(BASE + 'index.html'); pg.wait_for_selector('.rev-sec figure.rev-card'); check('approved reviews load from API, text not HTML', pg.locator('.rev-sec figure.rev-card').count() == 1 and pg.locator('.rev-sec blockquote b').count() == 0)
     pg.context.close()
     # tone contrast (white text on card colours)
     def lum(h):

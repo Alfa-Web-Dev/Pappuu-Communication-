@@ -10,12 +10,17 @@ var CONFIG = {
   MAX_PER_HOUR_TOTAL: 60
 };
 var HEADERS = ['Received at', 'Enquiry ID', 'Name', 'Mobile', 'Service', 'Message', 'Status'];
+var REVIEW_HEADERS = ['Received at', 'Review ID', 'Name', 'Rating', 'Review', 'Status'];  // set Status to Approved to publish
 
-function doGet() { return json_({ ok: true, service: 'Pappu Communication enquiry API' }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'reviews') return json_({ ok: true, reviews: approvedReviews_() });
+  return json_({ ok: true, service: 'Pappu Communication enquiry API' });
+}
 
 function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action === 'submitReview') return submitReview_(body.payload || {});
     if (body.action !== 'submitEnquiry') return json_({ ok: false, error: 'Unknown request.' });
     var p = body.payload || {};
     if (p.website) return json_({ ok: true });                       // honeypot: silently accept bots
@@ -71,6 +76,38 @@ function notify_(id, p) {
     subject: 'New enquiry ' + id + ' - ' + clean_(p.name, 80),
     body: 'Enquiry ' + id + '\nName: ' + clean_(p.name, 80) + '\nMobile: ' + clean_(p.mobile, 10) + '\nService: ' + (clean_(p.service, 60) || '-') + '\n\n' + clean_(p.message, 500)
   });
+}
+
+function submitReview_(p) {
+  if (p.website) return json_({ ok: true });
+  var name = clean_(p.name, 60), text = clean_(p.text, 400), rating = Number(p.rating);
+  if (name.length < 2) return json_({ ok: false, error: 'Please enter your name.' });
+  if (!(rating >= 1 && rating <= 5) || rating % 1 !== 0) return json_({ ok: false, error: 'Please choose a rating.' });
+  if (text.length < 5) return json_({ ok: false, error: 'Please write your experience.' });
+  if (/\b(otp|pin|password|cvv)\b/i.test(text) || /[0-9]{10}/.test(text)) return json_({ ok: false, error: 'Please do not include an OTP, PIN or phone number.' });
+  var cache = CacheService.getScriptCache(), n = Number(cache.get('rev_total') || 0);
+  if (n >= 20) return json_({ ok: false, error: 'Too many reviews right now. Please try later.' });
+  cache.put('rev_total', String(n + 1), 3600);
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  var id;
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Reviews');
+    if (!sh) { sh = ss.insertSheet('Reviews'); sh.appendRow(REVIEW_HEADERS); sh.setFrozenRows(1); }
+    id = 'RV-' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyMMdd') + '-' + String(sh.getLastRow()).padStart(4, '0');
+    sh.appendRow([new Date(), id, safe_(name), rating, safe_(text), 'Pending']);
+  } finally { lock.releaseLock(); }
+  MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, subject: 'New review ' + id + ' (' + rating + '/5) awaiting approval', body: name + '\n' + rating + '/5\n\n' + text + '\n\nTo publish: open the Reviews sheet and set Status to Approved.' });
+  return json_({ ok: true });
+}
+
+function approvedReviews_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews');
+  if (!sh) return [];
+  var rows = sh.getDataRange().getValues().slice(1), out = [];
+  for (var i = rows.length - 1; i >= 0 && out.length < 12; i--) {
+    if (String(rows[i][5]) === 'Approved') out.push({ name: String(rows[i][2]), rating: Number(rows[i][3]), text: String(rows[i][4]).replace(/^'/, '') });
+  }
+  return out;
 }
 
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

@@ -1,0 +1,4 @@
+{
+  "_note": "Real customer reviews only. Add {name, place, rating (1-5), text} with approved=true after the customer agrees. Reviews sent through the website arrive in the Google Sheet as Pending; the live site reads those marked Approved. None are invented.",
+  "reviews": []
+}

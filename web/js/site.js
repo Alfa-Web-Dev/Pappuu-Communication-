@@ -11,6 +11,9 @@
     e_service: { hi: 'सेवा चुनें।', en: 'Choose a service.' },
     e_id: { hi: 'आवेदन आईडी लिखें।', en: 'Enter the application ID.' },
     e_msg: { hi: 'अपना संदेश लिखें।', en: 'Write your message.' },
+    e_rate: { hi: 'रेटिंग चुनें।', en: 'Choose a rating.' },
+    e_text: { hi: 'अपना अनुभव लिखें (कम से कम 5 अक्षर)।', en: 'Write your experience (at least 5 characters).' },
+    rev_sent: { hi: 'धन्यवाद! आपकी समीक्षा मंजूरी के बाद दिखेगी।', en: 'Thank you! Your review will appear after approval.' },
     offline: { hi: 'ऑनलाइन आवेदन अभी जुड़ा नहीं है। कृपया WhatsApp पर भेजें या 6201742826 पर कॉल करें।', en: 'Online requests are not connected yet. Please send it on WhatsApp or call 6201742826.' },
     offline_track: { hi: 'ऑनलाइन स्थिति देखना अभी जुड़ा नहीं है। 6201742826 पर कॉल करें।', en: 'Online tracking is not connected yet. Call 6201742826.' },
     net: { hi: 'अभी जुड़ नहीं पाया। थोड़ी देर बाद फिर कोशिश करें या कॉल करें।', en: 'Could not connect. Try again shortly or call us.' },
@@ -29,6 +32,7 @@
     for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
     return n;
   }
+  var WA_ICON = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-4.9A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9.2 8.6c-.3.9.2 2.3 1.4 3.6 1.2 1.3 2.6 2 3.7 1.8l.9-.9-1.8-1.1-.8.6c-.7-.3-1.5-1-1.9-1.8l.6-.8L10.2 7.9z" fill="currentColor" stroke="none"/></svg>';
   function waLink(t) { return 'https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(t); }
   var MOBILE = /^[6-9][0-9]{9}$/;
 
@@ -87,7 +91,7 @@
   }
   function fallbackActions(out, text) {
     out.appendChild(h('div', { 'class': 'msg-actions' },
-      h('a', { 'class': 'btn btn-green btn-sm', href: waLink(text), target: '_blank', rel: 'noopener', text: m('wa') }),
+      (function () { var a = h('a', { 'class': 'btn btn-wa btn-ic', href: waLink(text), target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp', title: 'WhatsApp' }); a.innerHTML = WA_ICON; return a; })(),
       h('a', { 'class': 'btn btn-ghost btn-sm', href: 'tel:' + B.phone, text: B.phone })));
   }
 
@@ -111,10 +115,42 @@
     });
   }
 
+  /* ----- reviews ----- */
+  var rf = $('#reviewForm');
+  if (rf) rf.addEventListener('submit', function (e) {
+    e.preventDefault(); var o = $('#r-out'), btn = $('#r-btn'); o.textContent = '';
+    var nm = $('#r-name'), tx = $('#r-text'), rate = $('input[name="r-rate"]:checked', rf), re = $('#r-rate-e');
+    var ok = err(nm, nm.value.trim().length >= 2 ? '' : m('e_name')); ok = err(tx, tx.value.trim().length >= 5 ? '' : m('e_text')) && ok;
+    re.textContent = rate ? '' : m('e_rate'); ok = !!rate && ok;
+    if (!ok) return;
+    var wa = 'Pappu Communication review\nName: ' + nm.value.trim() + '\nRating: ' + rate.value + '/5\n' + tx.value.trim();
+    btn.disabled = true;
+    api('submitReview', { name: nm.value.trim(), rating: Number(rate.value), text: tx.value.trim(), website: $('#r-web').value }).then(function (r) {
+      btn.disabled = false;
+      if (r && r.ok) { o.appendChild(h('div', { 'class': 'msg good', text: m('rev_sent') })); rf.reset(); } else { o.appendChild(h('div', { 'class': 'msg bad', text: (r && r.error) || m('net') })); }
+    }).catch(function (x) { btn.disabled = false; o.appendChild(h('div', { 'class': 'msg bad', text: x && x.offline ? m('offline') : m('net') })); fallbackActions(o, wa); });
+  });
+  function reviewCard(r) {
+    var n = Math.max(1, Math.min(5, Number(r.rating) || 5)), s = h('span', { 'class': 'stars', role: 'img', 'aria-label': n + ' / 5' });
+    s.textContent = '\u2605'.repeat(n);
+    return h('figure', { 'class': 'rev-card' }, h('div', { 'class': 'rev-top' }, h('span', { 'class': 'rev-av', 'aria-hidden': 'true', text: String(r.name || '?').charAt(0) }), h('div', null, h('b', { text: String(r.name || '') }), r.place ? h('small', { text: String(r.place) }) : null)), h('blockquote', { text: String(r.text || '') }), s);
+  }
+  var rvBox = $('[data-reviews]');
+  if (rvBox && CFG.apiUrl) {
+    fetch(CFG.apiUrl + '?action=reviews', { redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.reviews || !d.reviews.length) return;
+      var box = $('.car-track', rvBox) || $('.car-track-fallback', rvBox); if (!box) return;
+      box.textContent = ''; d.reviews.slice(0, 12).forEach(function (r) { box.appendChild(reviewCard(r)); });
+    }).catch(function () {});
+  }
+
   /* ----- motion: header shadow, scroll reveal, floating parallax, carousel (all skipped for reduced motion) ----- */
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var topBar = $('.top');
   function onScroll() { if (topBar) topBar.classList.toggle('scrolled', window.scrollY > 8); }
+  var fabEl = $('.fab');
+  function onScrollFab() { if (fabEl) fabEl.classList.toggle('show', window.scrollY > 320); }
+  window.addEventListener('scroll', onScrollFab, { passive: true }); onScrollFab();
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   if (!reduce) {
     var targets = $$('.section-head, .stagger .big, .svc, .slide, .owner, .map-card, .faq, .contact-split > *, .why-card, .fact, .contact-card, .aside-card, .phead .container > *');
@@ -130,7 +166,7 @@
   }
   $$('[data-carousel]').forEach(function (car) {
     var track = $('.car-track', car), sec = car.parentNode, prev = $('[data-dir="-1"]', sec), next = $('[data-dir="1"]', sec), timer = null, paused = false;
-    function step() { var s = $('.slide', track); return s ? s.getBoundingClientRect().width + 18 : 300; }
+    function step() { var s = $('.slide, .rev-card', track); return s ? s.getBoundingClientRect().width + 18 : 300; }
     function edges() { if (prev) prev.disabled = track.scrollLeft < 4; if (next) next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; }
     function go(d) { track.scrollBy({ left: d * step(), behavior: reduce ? 'auto' : 'smooth' }); }
     if (prev) prev.addEventListener('click', function () { go(-1); });

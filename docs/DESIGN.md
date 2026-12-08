@@ -135,3 +135,7 @@ Research note: web searches on 2026 design trends and script-font pairing return
 
 ## Design v5 (compact professional layout)
 Reworked after feedback that v4 cards were oversized and the black/yellow header clashed with the logo. Header and footer are deep midnight navy (#0b1226, from the logo's navy) with a white call button; yellow only appears in the logo badge. Larger logo (56px), lighter headings (Poppins 500-600, smaller sizes), two-column hero with the manager's photo, 6-per-row compact category cards, small carousel slides, Kalam shown as a visible sub-line under each section heading.
+
+## Design v6
+Added: thin auto-scrolling highlights ticker above the header (pauses on hover, static for reduced motion); icons (call, WhatsApp, email, map pin) instead of words; floating WhatsApp and call buttons; stats strip, four-step process, safety banner and a dark customer-reviews carousel on the home page; new pages: How it works, Reviews (with review form), Stay safe, and one page per service category (12). Total 54 pages.
+Reviews: none are invented. `data/reviews.json` is empty, so the section shows an honest empty state. Reviews sent from the site go to the "Reviews" sheet as Pending; set Status to Approved and the live site shows them (Code.gs `?action=reviews`). Mock-tested only.
