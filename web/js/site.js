@@ -144,6 +144,23 @@
     }).catch(function () {});
   }
 
+  /* ----- hero banners: scroll-snap slider, autoplay with pause button, dots ----- */
+  $$('[data-banner]').forEach(function (bn) {
+    var track = $('.bn-track', bn), slides = $$('.bn', track), dots = $$('.bn-dot', bn), pauseBtn = $('.bn-pause', bn), idx = 0, hover = false, userPaused = false, reduceB = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function paint() { dots.forEach(function (d, i) { d.setAttribute('aria-current', i === idx ? 'true' : 'false'); }); }
+    function go(i, instant) { idx = (i + slides.length) % slides.length; track.scrollTo({ left: idx * track.clientWidth, behavior: (instant || reduceB) ? 'auto' : 'smooth' }); paint(); }
+    track.addEventListener('scroll', function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (n !== idx && n >= 0 && n < slides.length) { idx = n; paint(); } }, { passive: true });
+    $$('.bn-arrow', bn).forEach(function (b) { b.addEventListener('click', function () { go(idx + Number(b.getAttribute('data-dir'))); }); });
+    dots.forEach(function (d) { d.addEventListener('click', function () { go(Number(d.getAttribute('data-i'))); }); });
+    window.addEventListener('resize', function () { go(idx, true); });
+    bn.addEventListener('mouseenter', function () { hover = true; }); bn.addEventListener('mouseleave', function () { hover = false; });
+    bn.addEventListener('focusin', function () { hover = true; }); bn.addEventListener('focusout', function () { hover = false; });
+    if (pauseBtn) pauseBtn.addEventListener('click', function () { userPaused = !userPaused; pauseBtn.setAttribute('aria-pressed', String(userPaused)); pauseBtn.innerHTML = userPaused ? '&#9654;' : '&#10073;&#10073;'; pauseBtn.setAttribute('aria-label', userPaused ? 'Play banners' : 'Pause banners'); });
+    if (reduceB) userPaused = true;
+    setInterval(function () { if (userPaused || hover || document.hidden) return; var r = bn.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return; go(idx + 1); }, 5200);
+    paint();
+  });
+
   /* ----- motion: header shadow, scroll reveal, floating parallax, carousel (all skipped for reduced motion) ----- */
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var topBar = $('.top');

@@ -171,11 +171,30 @@ def cat_c(R, c):
     n = sum(1 for s in SERVICES if s['category'] == c)
     return ('<a class="cat-c %s" href="%scategory/%s.html"><span class="cat-ico">%s</span><b>%s</b><small>%d %s</small></a>' % (TONE[c], R, c, img(R, 'category-3d/' + c, 72), cname(c), n, bi('सेवाएं', 'services')))
 
+BANNER_SVC = ['pan_card', 'passport', 'aadhaar_service', 'birth_certificate', 'driving_licence', 'police_verification', 'aeps_withdrawal']
+
+def banner_html(R):
+    slides = []
+    for i, sid in enumerate(BANNER_SVC):
+        s = BY_ID[sid]
+        slides.append(('<a class="bn bn%d" href="%sservices/%s.html"><div class="bn-text"><p class="script">%s</p><p class="bn-h">%s</p><p class="bn-p">%s</p><span class="btn btn-dark btn-sm">%s</span></div><div class="bn-art">%s</div></a>'
+                       % (i + 1, R, sid, cname(s['category']), sname(s), bi('जरूरी कागज़ और प्रक्रिया के लिए हमसे पूछें।', 'Ask us about the papers and the process.'), bi('जानकारी देखें', 'View details'), img(R, 'service-3d/' + sid, 240, '', '', i == 0))))
+    for j, (cid, hi, en) in enumerate((('printing', 'प्रिंटिंग और दस्तावेज़', 'Printing and documents'), ('bills_travel', 'बिल, रिचार्ज और टिकट', 'Bills, recharge and tickets'))):
+        k = len(slides) + 1
+        slides.append(('<a class="bn bn%d" href="%scategory/%s.html"><div class="bn-text"><p class="script">%s</p><p class="bn-h">%s</p><p class="bn-p">%s</p><span class="btn btn-dark btn-sm">%s</span></div><div class="bn-art">%s</div></a>'
+                       % (k, R, cid, bi('सेवाओं की श्रेणी', 'Service category'), bi(hi, en), bi('इस श्रेणी की सभी सेवाएं देखें।', 'See every service in this category.'), bi('सेवाएं देखें', 'See services'), img(R, 'category-3d/' + cid, 240))))
+    slides.append(('<a class="bn bn10" href="%ssafety.html"><div class="bn-text"><p class="script">%s</p><p class="bn-h">%s</p><p class="bn-p">%s</p><span class="btn btn-white btn-sm">%s</span></div><div class="bn-art"><img src="%sassets/svg/object-3d/sphere-shield.svg" alt="" width="240" height="240" loading="lazy"></div></a>'
+                   % (R, bi('सावधान रहें', 'Stay alert'), bi('ओटीपी, पिन या पासवर्ड किसी को न बताएं', 'Never share your OTP, PIN or password'), bi('हम कभी नहीं मांगते।', 'We never ask for them.'), bi('सुरक्षा सुझाव', 'Safety tips'), R)))
+    dots = ''.join('<button class="bn-dot" type="button" data-i="%d" aria-label="Banner %d"></button>' % (i, i + 1) for i in range(len(slides)))
+    return ('<div class="banner" data-banner role="region" aria-roledescription="carousel" aria-label="Highlights"><div class="bn-track">%s</div>'
+            '<button class="bn-arrow bn-prev" type="button" data-dir="-1" aria-label="Previous banner">&#8249;</button><button class="bn-arrow bn-next" type="button" data-dir="1" aria-label="Next banner">&#8250;</button>'
+            '<div class="bn-bar"><div class="bn-dots">%s</div><button class="bn-pause" type="button" aria-pressed="false" aria-label="Pause banners">&#10073;&#10073;</button></div></div>' % (''.join(slides), dots))
+
 def p_home():
     R = ''
     trust = ''.join('<li>%s<span>%s</span></li>' % (img(R, 'glyph-navy-gold/' + g, 26, '', '', True), bi(a, b)) for g, a, b in (
         ('lock', 'ओटीपी या पिन कभी नहीं मांगते', 'We never ask for OTP or PIN'), ('globe', 'हिंदी और English में', 'In Hindi and English'), ('pin', 'गढ़वा चौक पर दुकान', 'Shop at Gadwa Chowk')))
-    hero = ('<section class="hero"><div class="container hero-grid"><div class="hero-text">'
+    hero = ('<section class="hero"><div class="container">@BANNER@</div><div class="container hero-grid"><div class="hero-text">'
             '<p class="script hero-script">%s</p><h1>%s</h1><p class="lead">%s</p>'
             '<div class="row-actions"><a class="btn btn-dark btn-lg" href="tel:%s">@CALL@ %s</a><a class="btn btn-line btn-lg" href="services.html">%s</a></div><ul class="trust">%s</ul></div>'
             '<div class="hero-photo"><div class="blob" aria-hidden="true"></div>%s'
@@ -201,7 +220,7 @@ def p_home():
     con = ('<section class="section band-lav" id="contact"><div class="container"><div class="contact-split"><div><h2>%s</h2><p class="script sub">%s</p><p>%s</p><ul class="mini-contacts"><li><a href="tel:%s">@CALL@ %s</a></li><li><a href="https://wa.me/%s">@WA@ +%s</a></li><li><a href="mailto:%s">@MAIL@ %s</a></li></ul></div>%s</div></div></section>'
            % (bi('हमें संदेश भेजें', 'Send us a message'), bi('हम आपकी बात सुनेंगे', "We're happy to help"), bi('नाम, मोबाइल नंबर और संदेश लिखें। हम आपसे संपर्क करेंगे।', 'Write your name, mobile number and message. We will get back to you.'), PHONE, PHONE, WA, WA, EMAIL, EMAIL, contact_form(R)))
     page('index.html', R, 'गढ़वा चौक का सेवा केंद्र', 'Service centre at Gadwa Chowk', 'Pappu Communication, Gadwa Chowk: PAN card, passport, certificates, pension, printing, tickets and more. Call 6201742826.',
-         hero + stats_strip() + cats + pop + '<section class="section"><div class="container">%s%s</div></section>' % (sec_head('काम कैसे होता है', 'How it works', 'चार आसान कदम', 'Four simple steps', '<a class="btn btn-line btn-sm" href="how-it-works.html">%s</a>' % bi('पूरी जानकारी', 'Learn more')), steps_html()) + owner + safety_banner(R) + reviews_section(R) + mp + faq + con, 'index.html')
+         hero.replace('@BANNER@', banner_html(R)) + stats_strip() + cats + pop + '<section class="section"><div class="container">%s%s</div></section>' % (sec_head('काम कैसे होता है', 'How it works', 'चार आसान कदम', 'Four simple steps', '<a class="btn btn-line btn-sm" href="how-it-works.html">%s</a>' % bi('पूरी जानकारी', 'Learn more')), steps_html()) + owner + safety_banner(R) + reviews_section(R) + mp + faq + con, 'index.html')
 
 def phead(hi, en, sub_hi, sub_en, crumbs=''):
     return '<section class="phead"><div class="container">%s<h1>%s</h1><p>%s</p></div></section>' % (crumbs, bi(hi, en), bi(sub_hi, sub_en))
