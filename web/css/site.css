@@ -361,3 +361,18 @@ html[lang="hi"] .hero h1,html[lang="hi"] h2,html[lang="hi"] .phead h1{font-weigh
 .fab-wa{color:#fff}
 footer{padding-bottom:36px}
 @media(max-width:480px){.safe-banner,.cta-band{padding:24px 20px}.ticker{font-size:12.5px}.stats b{font-size:26px}}
+
+/* v7: slimmer ticker and header, bigger logo and name, no call button in header */
+.ticker{height:30px;font-size:12.5px}
+.tk{padding:0 22px;gap:8px}
+.bar{min-height:70px}
+.brand{gap:12px}
+.brand img{width:60px;height:60px}
+.brand b{font-size:25px}
+@media(max-width:1059px){.brand b{font-size:22px}}
+@media(max-width:480px){.brand img{width:48px;height:48px}.brand b{font-size:18px}.ticker{font-size:12px}}
+@media(max-width:400px){.brand img{width:44px;height:44px}.brand b{font-size:16.5px}}
+@media(max-width:345px){.brand b{font-size:14.5px}.brand img{width:38px;height:38px}}
+.f-grid>div{min-width:0}
+.foot-card a,.ic-link{overflow-wrap:anywhere;min-width:0}
+.f-grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}

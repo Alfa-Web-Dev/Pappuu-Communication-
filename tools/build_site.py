@@ -75,10 +75,10 @@ def header(R, current):
             '%s<header class="top"><div class="container bar">'
             '<a class="brand" href="%sindex.html" aria-label="Pappu Communication">%s<b>Pappu <i>Communication</i></b></a>'
             '<nav class="main" aria-label="Main">%s</nav>'
-            '<div class="bar-end"><a class="btn btn-white btn-sm call-top" href="tel:%s" aria-label="Call 6201742826">@CALL@<span class="call-t">%s</span></a>'
+            '<div class="bar-end">'
             '<button class="pill-btn menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu / मेनू"><span></span><span></span></button></div>'
             '</div><nav class="drawer" id="drawer" aria-label="Menu">%s</nav></header>\n<main id="main">\n'
-            % (R, bi('मुख्य सामग्री पर जाएं', 'Skip to content'), ticker(), R, brand_img(R, 'logo-mark.svg', 56), links, PHONE, PHONE, drawer))
+            % (R, bi('मुख्य सामग्री पर जाएं', 'Skip to content'), ticker(), R, brand_img(R, 'logo-mark.svg', 56), links, drawer))
 
 def footer(R):
     cl = ''.join('<a href="%scategory/%s.html">%s</a>' % (R, c, cname(c)) for c in CATS_USED[:6])
